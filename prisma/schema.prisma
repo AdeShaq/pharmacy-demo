@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Roles: CUSTOMER | PHARMACIST | ADMIN
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  role          String         @default("CUSTOMER")
+  phone         String?
+  dateOfBirth   String? // PHI
+  allergies     String? // PHI
+  createdAt     DateTime       @default(now())
+  orders        Order[]        @relation("CustomerOrders")
+  reviewed      Order[]        @relation("ReviewedOrders")
+  prescriptions Prescription[]
+  audit         AuditLog[]
+}
+
+// schedule: OTC | PHARMACY (pharmacist check) | PRESCRIPTION
+model Product {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  name            String
+  brand           String
+  activeIngredient String
+  strength        String
+  form            String
+  packSize        String
+  description     String
+  directions      String
+  warnings        String
+  category        String
+  schedule        String
+  priceCents      Int
+  maxPerOrder     Int         @default(5)
+  coldChain       Boolean     @default(false)
+  interactionTags String      @default("") // comma separated, used for simple checks
+  packColor       String      @default("#0B6E4F")
+  active          Boolean     @default(true)
+  batches         Batch[]
+  orderItems      OrderItem[]
+}
+
+model Batch {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  lotNumber String
+  expiresAt DateTime
+  quantity  Int
+}
+
+// status: AWAITING_REVIEW | APPROVED | REJECTED | CANCELLED | DISPATCHED | DELIVERED
+// paymentStatus: AUTHORIZED | CAPTURED | VOIDED
+model Order {
+  id             String        @id @default(cuid())
+  number         String        @unique
+  userId         String
+  user           User          @relation("CustomerOrders", fields: [userId], references: [id])
+  status         String
+  paymentStatus  String
+  paymentRef     String
+  cardLast4      String
+  subtotalCents  Int
+  deliveryCents  Int
+  totalCents     Int
+  needsReview    Boolean
+  questionnaire  String? // PHI, JSON
+  shipName       String
+  shipLine1      String
+  shipCity       String
+  shipRegion     String
+  shipPhone      String
+  reviewNote     String?
+  reviewedById   String?
+  reviewedBy     User?         @relation("ReviewedOrders", fields: [reviewedById], references: [id])
+  reviewedAt     DateTime?
+  trackingNumber String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  items          OrderItem[]
+  prescriptions  Prescription[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id])
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  name        String
+  schedule    String
+  priceCents  Int
+  quantity    Int
+  allocations String // JSON [{batchId, lotNumber, expiresAt, quantity}]
+}
+
+model Prescription {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id])
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  storedName     String // file name on disk, never public
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  prescriberName String
+  issuedOn       String
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  detail    String?
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,15 @@
+import { db } from "@/lib/db";
+import { requireRole } from "@/lib/auth";
+import { DELIVERY_REGIONS } from "@/lib/rules";
+import { CheckoutForm } from "./CheckoutForm";
+
+export default async function Checkout() {
+  const s = await requireRole();
+  const user = await db.user.findUniqueOrThrow({ where: { id: s.uid }, select: { name: true, phone: true, allergies: true } });
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-12">
+      <h1 className="text-4xl font-extrabold">Checkout</h1>
+      <CheckoutForm user={user} regions={DELIVERY_REGIONS} />
+    </div>
+  );
+}

@@ -1,0 +1,55 @@
+export type Schedule = "OTC" | "PHARMACY" | "PRESCRIPTION";
+
+export const SCHEDULE: Record<Schedule, { label: string; short: string; help: string }> = {
+  OTC: { label: "Over the counter", short: "OTC", help: "Ships as soon as you pay." },
+  PHARMACY: { label: "Pharmacist check", short: "P", help: "You answer a few health questions. A pharmacist checks them before we ship." },
+  PRESCRIPTION: { label: "Prescription only", short: "Rx", help: "Upload a valid prescription. A pharmacist verifies it before we ship." },
+};
+
+export const STATUS: Record<string, { label: string; tone: "wait" | "ok" | "stop" | "done" }> = {
+  AWAITING_REVIEW: { label: "Waiting for pharmacist", tone: "wait" },
+  APPROVED: { label: "Approved, packing", tone: "ok" },
+  DISPATCHED: { label: "On its way", tone: "ok" },
+  DELIVERED: { label: "Delivered", tone: "done" },
+  REJECTED: { label: "Not approved", tone: "stop" },
+  CANCELLED: { label: "Cancelled", tone: "stop" },
+};
+
+export const PAYMENT: Record<string, string> = {
+  AUTHORIZED: "Held on card, not charged yet",
+  CAPTURED: "Charged",
+  VOIDED: "Hold released, not charged",
+};
+
+export const DELIVERY_CENTS = 499;
+export const FREE_DELIVERY_FROM_CENTS = 4000;
+export const DELIVERY_REGIONS = ["Central", "North", "South", "East", "West"];
+
+const INTERACTIONS: [string, string, string][] = [
+  ["nsaid", "anticoagulant", "NSAID with anticoagulant: raised bleeding risk."],
+  ["sedating", "sedating", "Two sedating medicines: increased drowsiness."],
+];
+
+type Checkable = { name: string; interactionTags: string; activeIngredient: string };
+
+/** Simple demo checks. A real store would call a clinical drug database. */
+export function clinicalFlags(items: Checkable[], allergies?: string | null) {
+  const flags: string[] = [];
+  const tags = items.map((i) => ({ name: i.name, tags: i.interactionTags.split(",").filter(Boolean) }));
+  for (const [a, b, msg] of INTERACTIONS) {
+    const hasA = tags.filter((t) => t.tags.includes(a));
+    const hasB = tags.filter((t) => t.tags.includes(b));
+    if (a === b ? hasA.length > 1 : hasA.length && hasB.length) flags.push(msg);
+  }
+  const para = tags.filter((t) => t.tags.includes("paracetamol"));
+  if (para.length > 1) flags.push("More than one paracetamol product in this order.");
+  if (allergies) {
+    const words = allergies.toLowerCase().split(/[,;]\s*|\s+/).filter((w) => w.length > 3);
+    for (const i of items) {
+      const hay = `${i.name} ${i.activeIngredient} ${i.interactionTags}`.toLowerCase();
+      if (words.some((w) => hay.includes(w) || (w.startsWith("penicillin") && hay.includes("amoxicillin"))))
+        flags.push(`Patient allergy (${allergies}) may match ${i.name}.`);
+    }
+  }
+  return flags;
+}

@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-paper: #f5f7f6;
+  --color-ink: #16202b;
+  --color-ink-soft: #4a5866;
+  --color-mist: #dfe6e2;
+  --color-green: #0b6e4f;
+  --color-green-deep: #084c37;
+  --color-green-wash: #e3f1ea;
+  --color-amber: #f2c230;
+  --color-amber-wash: #fdf4d3;
+  --color-red: #b3261e;
+  --color-red-wash: #fbe9e7;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+:focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; border-radius: 4px; }
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .7rem 1.25rem; font-weight: 700; line-height: 1; transition: background-color .15s; cursor: pointer; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--color-green); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-green-deep); }
+  .btn-ghost { border: 1.5px solid var(--color-ink); color: var(--color-ink); }
+  .btn-ghost:hover { background: white; }
+  .btn-danger { background: var(--color-red); color: white; }
+  .field { display: grid; gap: .35rem; }
+  .field > span { font-weight: 700; font-size: .95rem; }
+  .field small { color: var(--color-ink-soft); }
+  .input { width: 100%; border: 1.5px solid #b8c4bd; background: white; border-radius: 8px; padding: .65rem .8rem; }
+  .input:focus { border-color: var(--color-green); outline: none; box-shadow: 0 0 0 3px var(--color-green-wash); }
+  .panel { background: white; border: 1px solid var(--color-mist); border-radius: 12px; }
+  .link { color: var(--color-green); text-decoration: underline; text-underline-offset: 3px; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The dispensing label: the one bold element, used in the hero and on approved orders. */
+.rx-label { background: white; border: 2px solid var(--color-ink); border-radius: 6px; box-shadow: 8px 8px 0 var(--color-green); }
+.rx-label hr { border: 0; border-top: 1.5px dashed var(--color-ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-in { animation: stamp .5s cubic-bezier(.2,1.6,.4,1) .4s both; }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.6) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(-8deg); } }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.legal h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.5rem; }
+.legal p, .legal ul { margin-top: .75rem; }
+.legal ul { list-style: disc; padding-left: 1.5rem; }
+.legal li + li { margin-top: .35rem; }
+.legal table { margin-top: 1rem; width: 100%; border-collapse: collapse; font-size: .95rem; }
+.legal th, .legal td { border-bottom: 1px solid var(--color-mist); padding: .5rem .5rem .5rem 0; text-align: left; vertical-align: top; }
