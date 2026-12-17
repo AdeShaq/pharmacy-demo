@@ -45,6 +45,10 @@ model Product {
   interactionTags String      @default("") // comma separated, used for simple checks
   packColor       String      @default("#0B6E4F")
   nafdacNo        String      @default("") // NAFDAC registration number shown on the product page
+  packStyle       String      @default("box") // drawing used for the packshot: box, bottle, tube, dropper, spray, inhaler, pen, sachet, tub, device, kit, pump
+  popularity      Int         @default(0) // sort order for "Most popular"
+  wasPriceCents   Int? // previous price, shown when an item is on offer
+  storage         String      @default("Store below 25 °C in a dry place, out of the reach of children.")
   active          Boolean     @default(true)
   batches         Batch[]
   orderItems      OrderItem[]

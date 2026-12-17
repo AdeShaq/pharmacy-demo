@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart";
 import { placeOrder } from "../actions/orders";
 import { money } from "@/lib/format";
-import { DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
+import { COLD_CHAIN_STATES, DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
 
 type User = { name: string; phone: string | null; allergies: string | null };
 
@@ -83,7 +83,7 @@ export function CheckoutForm({ user, regions, provider }: { user: User; regions:
           <label className="field"><span>Full name</span><input className="input" name="shipName" defaultValue={user.name} autoComplete="name" required /></label>
           <label className="field"><span>Street address</span><input className="input" name="shipLine1" autoComplete="address-line1" required /></label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="field"><span>Town or area</span><input className="input" name="shipCity" autoComplete="address-level2" placeholder="For example: Yaba" required /></label>
+            <label className="field"><span>Town or area</span><input className="input" name="shipCity" autoComplete="address-level2" placeholder="For example: Surulere" required /></label>
             <label className="field"><span>State</span>
               <select className="input" name="shipRegion" required defaultValue="">
                 <option value="" disabled>Choose a state</option>{regions.map((r) => <option key={r}>{r}</option>)}
@@ -91,7 +91,7 @@ export function CheckoutForm({ user, regions, provider }: { user: User; regions:
             </label>
           </div>
           <label className="field"><span>Mobile number</span><input className="input" name="shipPhone" type="tel" defaultValue={user.phone ?? ""} autoComplete="tel" placeholder="0803 123 4567" required /><small>The courier calls this number on delivery.</small></label>
-          {lines.some((l) => l.coldChain) && <p className="rounded-lg bg-sky-50 p-3 text-sm">Your basket has a chilled medicine. We can only deliver it in Lagos and FCT Abuja.</p>}
+          {lines.some((l) => l.coldChain) && <p className="rounded-lg bg-sky-50 p-3 text-sm">Your basket has a chilled medicine. We can only deliver it in {COLD_CHAIN_STATES.join(" and ")}.</p>}
         </fieldset>
 
         {provider === "paystack" ? (

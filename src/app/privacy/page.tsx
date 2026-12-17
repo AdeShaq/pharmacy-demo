@@ -1,5 +1,6 @@
 import { LegalPage, Review } from "@/components/LegalPage";
 import { STORE_NAME } from "@/lib/format";
+import { BUSINESS, fullAddress } from "@/lib/business";
 
 export const metadata = { title: "Privacy policy" };
 
@@ -15,7 +16,7 @@ export default function Privacy() {
       </ul>
 
       <h2>Who we are</h2>
-      <p>{STORE_NAME} is a pharmacy licensed by the Pharmacy Council of Nigeria (premises licence DEMO-000000). We are the data controller for your personal data under the Nigeria Data Protection Act 2023 (NDPA). Contact our Data Protection Officer at privacy@example.com. <Review /></p>
+      <p>{STORE_NAME} is a pharmacy at {fullAddress}, licensed by the Pharmacy Council of Nigeria (premises licence {BUSINESS.pcnLicence || "[number to be added]"}). We are the data controller for your personal data under the Nigeria Data Protection Act 2023 (NDPA). Contact our Data Protection Officer at {BUSINESS.email || "[email to be added]"}. <Review /></p>
 
       <h2>What we collect</h2>
       <table>
@@ -65,7 +66,7 @@ export default function Privacy() {
       </ul>
 
       <h2>Your rights</h2>
-      <p>Under the NDPA you can ask to see, correct, download or delete your data, object to how we use it, or withdraw consent. Email privacy@example.com. We reply within 30 days. Some records must be kept by law even if you ask us to delete them. If you are unhappy with our answer, you can complain to the Nigeria Data Protection Commission. <Review /></p>
+      <p>Under the NDPA you can ask to see, correct, download or delete your data, object to how we use it, or withdraw consent. Email {BUSINESS.email || "[email to be added]"}. We reply within 30 days. Some records must be kept by law even if you ask us to delete them. If you are unhappy with our answer, you can complain to the Nigeria Data Protection Commission. <Review /></p>
 
       <h2>Cookies</h2>
       <p>We use one essential cookie to keep you signed in, and your browser stores your basket. We do not use advertising or tracking cookies.</p>

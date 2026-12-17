@@ -27,7 +27,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <StaffNav active="/admin" admin />
-      <h1 className="mt-8 text-4xl font-extrabold">Orders</h1>
+      <h1 className="mt-8 text-3xl font-extrabold">Orders</h1>
       <dl className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {tiles.map(([k, v]) => <div key={k} className="panel p-4"><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-display text-3xl font-bold">{v}</dd></div>)}
       </dl>

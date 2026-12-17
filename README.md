@@ -1,6 +1,6 @@
-# Linden Pharmacy — online pharmacy demo
+# Drug Consult Pharmacy, online store (demo)
 
-A working demo of a pharmacy e-commerce store for Nigeria. Prescription and pharmacist-check medicines are held for a pharmacist's review before the card is charged. Prices are in Naira, and it delivers to Lagos, FCT Abuja, Ogun, Oyo and Rivers.
+A working demo of the online store for Drug Consult Pharmacy, 6 Gbaja, Randle, Surulere, Lagos (opposite St Anthony Catholic Church). Customers pay with Paystack; prescription and pharmacist-check orders are reviewed by a pharmacist before they are packed, and refunded in full if they cannot be approved. Prices are in Naira.
 
 Demo only: no real medicines, no real payments. Not for production use without the work listed under "Before going live".
 
@@ -26,10 +26,10 @@ Out of the box, payments run in demo mode: use card `4242 4242 4242 4242`, any f
 ## What it does
 
 **Customers**
-- Browse and search 18 products, including malaria tests and treatment, marked as over the counter, pharmacist check (P), or prescription only (Rx). Each shows a demo NAFDAC number.
+- Browse 72 example products in 15 categories, with filters, sorting and paging. Search matches each word and common brand names (Panadol, Coartem, Ventolin and others find their generic). Products are marked over the counter, pharmacist check (P) or prescription only (Rx), and show a demo NAFDAC number.
 - Rx items: upload a prescription (PDF, JPG, PNG up to 5 MB, checked by file contents), prescriber name and date. Prescriptions older than 6 months are refused.
 - P and Rx items: answer health questions (who it's for, pregnancy, other medicines, conditions, allergies).
-- Per-product order limits, 18+ age check at sign-up, Nigerian mobile number check, delivery to 5 states. Chilled medicines (insulin) only go to Lagos and FCT Abuja.
+- Per-product order limits, 18+ age check at sign-up, Nigerian mobile number check, delivery to 5 states. Chilled medicines (insulin) only go to Lagos addresses.
 - Pay at checkout through Paystack (or the demo card). If the pharmacist rejects the order, or the customer cancels before review, the payment is refunded in full.
 - Order page with progress, pharmacist's note, cancel while waiting.
 
@@ -79,7 +79,7 @@ With the app running on port 3000 and a fresh seed:
 npx tsx prisma/seed.ts && node e2e/flow.mjs
 ```
 
-39 browser checks cover the full flow in demo mode: ordering, declined card, fake file, access control, allergy warning, reject, approve, dispatch, recall and audit.
+41 browser checks cover the full flow in demo mode: ordering, declined card, fake file, access control, allergy warning, reject, approve, dispatch, recall and audit.
 
 The Paystack flow is tested against a local stand-in for Paystack's API and checkout page (`e2e/mock-paystack.mjs`), so no keys are needed. Start the app in Paystack mode on port 3001:
 
@@ -94,6 +94,24 @@ node e2e/paystack.mjs
 ```
 
 30 checks: payment and verification, signed and forged webhooks, refund on rejection and on cancellation, failed refund, abandoned payment and retry, wrong amount, Paystack down, and unpaid orders expiring. Screenshots go to `docs/screenshots/`.
+
+## Business details
+
+Name, address, landmark and the Google Maps link live in `src/lib/business.ts`. These are still empty and are hidden on the site until you fill them in:
+
+- phone and WhatsApp number
+- email address
+- opening hours
+- Pharmacy Council of Nigeria premises licence number
+- superintendent pharmacist's name
+
+Also confirm the delivery states, times and fee (`src/lib/rules.ts` and `src/app/delivery/page.tsx`).
+
+The example catalogue is in `prisma/catalog.ts`: replace it with your real stock, brands and prices.
+
+## Accessibility check
+
+With the app running on port 3000: `node e2e/a11y.mjs` scans 14 pages at desktop and phone width with axe-core (WCAG 2.2 AA rules).
 
 ## Configure
 

@@ -43,8 +43,9 @@ async function session(email) {
 
 async function addToBasket(page, slug) {
   await page.goto(`${BASE}/product/${slug}`);
-  await page.click('main button:has-text("Add to basket")');
-  await page.waitForSelector('main button:has-text("Added to basket"), main button:has-text("Limit")');
+  await page.waitForLoadState("networkidle");
+  await page.click('#buy-box button:has-text("Add to basket")');
+  await page.waitForSelector('#buy-box button:has-text("Added to basket"), #buy-box button:has-text("Limit")');
 }
 
 async function fillDelivery(page, card = "4242 4242 4242 4242", state = "Lagos", phone = "0803 123 4567") {
@@ -69,9 +70,11 @@ try {
     await page.goto(BASE);
     await page.waitForTimeout(1200); // let the stamp animation finish
     await shot(page, "01-home");
-    ok(await page.isVisible("text=checked by a pharmacist"), "home page renders hero");
+    ok(await page.isVisible("text=Your neighbourhood pharmacy in Surulere"), "home page shows the Drug Consult banner");
+    ok(await page.isVisible("text=Opposite St Anthony Catholic Church"), "home page shows the store address and landmark");
     await page.goto(`${BASE}/shop`);
-    ok((await page.locator("article").count()) === 18, "shop lists all 18 products");
+    ok(await page.isVisible('p:has-text("72 products")'), "shop finds all 72 products");
+    ok((await page.locator("main article").count()) === 24, "shop shows 24 products per page");
     ok(await page.isVisible("text=₦800"), "prices are shown in Naira");
     await page.goto(`${BASE}/product/artemether-lumefantrine`);
     ok(await page.isVisible("text=NAFDAC reg. no."), "product page shows the NAFDAC number");
@@ -95,7 +98,7 @@ try {
     ok(!page.url().includes("/pharmacist"), "customer cannot open the pharmacist queue");
     for (const s of ["amoxicillin-500", "omeprazole-20", "paracetamol-500"]) await addToBasket(page, s);
     await page.goto(`${BASE}/cart`);
-    ok(await page.isVisible("text=upload your prescription at checkout"), "basket warns that a prescription is needed");
+    ok(await page.waitForSelector("text=upload your prescription at checkout", { timeout: 5000 }).then(() => true, () => false), "basket warns that a prescription is needed");
     await page.click("text=Go to checkout");
     await page.waitForSelector("text=Your prescription");
     await fillHealth(page);
@@ -212,7 +215,7 @@ try {
     await page.goto(`${BASE}/cart`); await page.click("text=Remove");
     await addToBasket(page, "insulin-glargine-pen");
     await page.goto(`${BASE}/checkout`);
-    ok(await page.isVisible("text=only deliver it in Lagos and FCT Abuja"), "checkout warns that chilled items go to Lagos and Abuja only");
+    ok(await page.waitForSelector("text=We can only deliver it in Lagos.", { timeout: 5000 }).then(() => true, () => false), "checkout warns that chilled items go to Lagos only");
     await fillHealth(page); await fillDelivery(page, undefined, "Oyo");
     await page.setInputFiles('input[name="prescription"]', RX);
     await page.fill('input[name="prescriberName"]', "Dr. A. Musa");

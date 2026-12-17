@@ -9,7 +9,7 @@ export default async function Orders() {
   const orders = await db.order.findMany({ where: { userId: s.uid }, orderBy: { createdAt: "desc" }, include: { _count: { select: { items: true } } } });
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="text-4xl font-extrabold">My orders</h1>
+      <h1 className="text-3xl font-extrabold">My orders</h1>
       {orders.length === 0 ? (
         <p className="mt-6">No orders yet. <Link href="/shop" className="link">Start shopping</Link></p>
       ) : (

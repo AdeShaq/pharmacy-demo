@@ -1,5 +1,6 @@
 import { LegalPage, Review } from "@/components/LegalPage";
 import { STORE_NAME } from "@/lib/format";
+import { BUSINESS, fullAddress } from "@/lib/business";
 
 export const metadata = { title: "Terms of sale" };
 
@@ -7,7 +8,7 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of sale" updated="17 December 2026">
       <h2>About these terms</h2>
-      <p>These terms apply when you buy from {STORE_NAME}, a pharmacy licensed by the Pharmacy Council of Nigeria. By placing an order you agree to them. <Review /></p>
+      <p>These terms apply when you buy from {STORE_NAME}, {fullAddress}, a pharmacy licensed by the Pharmacy Council of Nigeria. By placing an order you agree to them. <Review /></p>
 
       <h2>Who can order</h2>
       <ul>
@@ -39,7 +40,7 @@ export default function Terms() {
       <p>Nothing in these terms limits our liability for death or personal injury caused by our negligence, or anything else Nigerian law does not allow us to limit. <Review /></p>
 
       <h2>Complaints and governing law</h2>
-      <p>Contact us first at support@example.com and we will reply within 5 working days. You can also contact the Federal Competition and Consumer Protection Commission. These terms are governed by the laws of the Federal Republic of Nigeria. <Review /></p>
+      <p>Contact us first{BUSINESS.email ? ` at ${BUSINESS.email}` : " in store or through the contact page"} and we will reply within 5 working days. You can also contact the Federal Competition and Consumer Protection Commission. These terms are governed by the laws of the Federal Republic of Nigeria. <Review /></p>
     </LegalPage>
   );
 }

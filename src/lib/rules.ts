@@ -28,7 +28,7 @@ export const DELIVERY_CENTS = 2_500_00;
 export const FREE_DELIVERY_FROM_CENTS = 30_000_00;
 export const DELIVERY_STATES = ["Lagos", "FCT Abuja", "Ogun", "Oyo", "Rivers"];
 /** Chilled medicines (insulin) only go where the courier has a cold chain. */
-export const COLD_CHAIN_STATES = ["Lagos", "FCT Abuja"];
+export const COLD_CHAIN_STATES = ["Lagos"];
 /** Nigerian mobile numbers: 0803 123 4567 or +234 803 123 4567. */
 export const NG_PHONE = /^(\+?234|0)[789][01]\d{8}$/;
 

@@ -9,7 +9,7 @@ export default async function Audit() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <StaffNav active="/admin/audit" admin />
-      <h1 className="mt-8 text-4xl font-extrabold">Audit log</h1>
+      <h1 className="mt-8 text-3xl font-extrabold">Audit log</h1>
       <p className="mt-1 text-ink-soft">Every view of patient data and every order decision. The app has no way to edit or delete entries. Latest 200.</p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-left text-sm">

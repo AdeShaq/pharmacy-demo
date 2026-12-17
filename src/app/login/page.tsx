@@ -6,7 +6,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto grid max-w-4xl gap-10 px-4 py-14 md:grid-cols-[1fr_280px]">
       <section>
-        <h1 className="text-4xl font-extrabold">Sign in</h1>
+        <h1 className="text-3xl font-extrabold">Sign in</h1>
         <p className="mt-2 text-ink-soft">New here? <Link className="link" href={`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</Link></p>
         <LoginForm next={next} />
       </section>

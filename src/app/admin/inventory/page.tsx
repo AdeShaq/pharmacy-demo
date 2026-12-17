@@ -14,7 +14,7 @@ export default async function Inventory() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <StaffNav active="/admin/inventory" admin />
-      <h1 className="mt-8 text-4xl font-extrabold">Stock and recalls</h1>
+      <h1 className="mt-8 text-3xl font-extrabold">Stock and recalls</h1>
       <p className="mt-1 max-w-[70ch] text-ink-soft">Stock is sold from the batch that expires first. Batches within {SELLABLE_AFTER_DAYS} days of expiry are held back from sale.</p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">

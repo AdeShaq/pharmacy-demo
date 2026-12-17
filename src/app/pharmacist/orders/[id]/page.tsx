@@ -35,7 +35,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
     <div className="mx-auto max-w-6xl px-4 py-10">
       <StaffNav active="/pharmacist" admin={s.role === "ADMIN"} />
       <div className="mt-8 flex flex-wrap items-center gap-4">
-        <h1 className="text-4xl font-extrabold">Order {o.number}</h1>
+        <h1 className="text-3xl font-extrabold">Order {o.number}</h1>
         <StatusPill status={o.status} />
       </div>
       <p className="mt-1 text-ink-soft">Placed {dateTime(o.createdAt)}. Payment: {PAYMENT[o.paymentStatus].toLowerCase()}, {money(o.totalCents)}.</p>

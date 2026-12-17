@@ -46,8 +46,8 @@ async function session(email) {
 }
 async function addToBasket(page, slug) {
   await page.goto(`${BASE}/product/${slug}`, { waitUntil: "networkidle" }); // wait for the page to become interactive
-  await page.click('main button:has-text("Add to basket")');
-  await page.waitForSelector('main button:has-text("Added to basket")');
+  await page.click('#buy-box button:has-text("Add to basket")');
+  await page.waitForSelector('#buy-box button:has-text("Added to basket")');
 }
 async function checkout(page, { rx = false, health = false } = {}) {
   await page.goto(`${BASE}/checkout`);

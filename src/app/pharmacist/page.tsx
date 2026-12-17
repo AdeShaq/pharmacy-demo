@@ -18,7 +18,7 @@ export default async function Queue() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <StaffNav active="/pharmacist" admin={s.role === "ADMIN"} />
-      <h1 className="mt-8 text-4xl font-extrabold">Review queue</h1>
+      <h1 className="mt-8 text-3xl font-extrabold">Review queue</h1>
       <p className="mt-1 text-ink-soft">{waiting.length ? `${waiting.length} order${waiting.length > 1 ? "s" : ""} waiting, oldest first.` : "Nothing waiting. New orders that need a check appear here."}</p>
       {waiting.length > 0 && (
         <table className="mt-6 w-full border-collapse text-left">
