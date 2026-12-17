@@ -55,7 +55,7 @@ export default function CartPage() {
         {delivery > 0 && <p className="mt-2 text-sm text-ink-soft">Free delivery from {money(FREE_DELIVERY_FROM_CENTS)}.</p>}
         {(needsRx || needsP) && (
           <p className="mt-4 rounded-lg bg-amber-wash p-3 text-sm">
-            {needsRx ? "You will upload your prescription at checkout. " : ""}{needsP ? "You will answer a few health questions. " : ""}A pharmacist reviews your order before you are charged.
+            {needsRx ? "You will upload your prescription at checkout. " : ""}{needsP ? "You will answer a few health questions. " : ""}A pharmacist reviews your order after you pay. If they cannot approve it, you get a full refund.
           </p>
         )}
         <Link href="/checkout" className="btn btn-primary mt-5 w-full">Go to checkout</Link>

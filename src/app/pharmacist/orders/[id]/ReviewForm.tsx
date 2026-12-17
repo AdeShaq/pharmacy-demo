@@ -23,8 +23,8 @@ export function ReviewForm({ orderId, hasFlags }: { orderId: string; hasFlags: b
       )}
       {error && <p role="alert" className="mt-3 text-red">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-3">
-        <button className="btn btn-primary" disabled={pending || (hasFlags && !checked)} onClick={() => decide("approve")}>Approve and charge card</button>
-        <button className="btn btn-danger" disabled={pending} onClick={() => decide("reject")}>Reject and release hold</button>
+        <button className="btn btn-primary" disabled={pending || (hasFlags && !checked)} onClick={() => decide("approve")}>Approve</button>
+        <button className="btn btn-danger" disabled={pending} onClick={() => decide("reject")}>Reject and refund</button>
       </div>
     </div>
   );

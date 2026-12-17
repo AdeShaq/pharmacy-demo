@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { expireUnpaidOrders } from "@/lib/orders";
 import { requireRole } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
 import { StaffNav } from "@/components/staff/StaffNav";
@@ -7,6 +8,7 @@ import { StatusPill } from "@/components/StatusPill";
 
 export default async function Queue() {
   const s = await requireRole("PHARMACIST", "ADMIN");
+  await expireUnpaidOrders();
   const [waiting, recent] = await Promise.all([
     db.order.findMany({ where: { status: "AWAITING_REVIEW" }, orderBy: { createdAt: "asc" }, include: { items: true, prescriptions: true } }),
     db.order.findMany({ where: { reviewedAt: { not: null } }, orderBy: { reviewedAt: "desc" }, take: 10, include: { reviewedBy: { select: { name: true } } } }),

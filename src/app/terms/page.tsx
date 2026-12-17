@@ -24,7 +24,7 @@ export default function Terms() {
       </ul>
 
       <h2>Prices and payment</h2>
-      <p>Prices are in Naira and include any taxes that apply. <Review /> For orders that need a pharmacist check, we place a hold on your card when you order and charge it only once the order is approved. If it is not approved, we release the hold. Banks can take a few days to show this.</p>
+      <p>Prices are in Naira and include any taxes that apply. <Review /> You pay when you place your order, through our payment provider Paystack. If the pharmacist does not approve your order, or you cancel it before they review it, we refund the full amount to the card or account you paid with. Refunds can take a few working days to arrive.</p>
 
       <h2>Delivery</h2>
       <p>We aim to dispatch approved orders within 1 working day. The courier calls the mobile number you give us. Chilled medicines are delivered in Lagos and FCT Abuja only, in insulated packaging, and must be received in person.</p>

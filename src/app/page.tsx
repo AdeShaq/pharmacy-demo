@@ -15,7 +15,7 @@ export default async function Home() {
         <div>
           <h1 className="text-5xl font-extrabold md:text-6xl">Your prescription, checked by a pharmacist and sent to your door.</h1>
           <p className="mt-5 max-w-[46ch] text-lg text-ink-soft">
-            Upload your prescription when you order. A registered pharmacist checks it against your allergies and other medicines before anything is packed. Your card is only charged once they approve.
+            Upload your prescription when you order. A registered pharmacist checks it against your allergies and other medicines before anything is packed. If they cannot approve it, you get a full refund.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/shop?schedule=PRESCRIPTION" className="btn btn-primary">Order a prescription</Link>
@@ -55,9 +55,9 @@ export default async function Home() {
         <ol className="mt-8 grid gap-8 md:grid-cols-4">
           {[
             ["Add your medicine", "Prescription items are marked Rx. Add them to your basket like anything else."],
-            ["Upload the prescription", "A clear photo or PDF of the paper prescription, at checkout."],
+            ["Upload and pay", "A clear photo or PDF of the prescription, then pay with Paystack."],
             ["A pharmacist checks it", "They confirm the prescription is valid and safe with your allergies and other medicines."],
-            ["We charge and dispatch", "Only after approval. If it is not approved, the hold on your card is released."],
+            ["We pack and dispatch", "Only after approval. If it is not approved, we refund you in full."],
           ].map(([t, d], i) => (
             <li key={t} className="border-l-2 border-green pl-4">
               <span className="font-display text-4xl font-extrabold text-green">{i + 1}</span>

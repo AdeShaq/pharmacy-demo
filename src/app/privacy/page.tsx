@@ -26,7 +26,7 @@ export default function Privacy() {
           <tr><td>Allergies, other medicines, health conditions, pregnancy</td><td>So the pharmacist can check your medicine is safe</td></tr>
           <tr><td>Prescription images or PDFs</td><td>Required to supply prescription-only medicines</td></tr>
           <tr><td>Delivery address</td><td>To deliver your order</td></tr>
-          <tr><td>Last 4 digits of your card</td><td>To show which card you paid with. Our payment provider holds the full card details, not us.</td></tr>
+          <tr><td>Last 4 digits of your card</td><td>To show which card you paid with. Our payment provider, Paystack, handles your card details. We never see or store them.</td></tr>
         </tbody>
       </table>
       <p>Health information is sensitive personal data under the NDPA and gets extra protection.</p>
@@ -44,7 +44,7 @@ export default function Privacy() {
       <ul>
         <li>Our pharmacists and pharmacy staff, on a need-to-know basis.</li>
         <li>Our delivery partner: your name, address and phone number only.</li>
-        <li>Our payment provider: your card details.</li>
+        <li>Paystack, our payment provider: your email, the amount and your payment details.</li>
         <li>Our hosting provider, under a written data processing agreement.</li>
         <li>The Pharmacy Council of Nigeria, NAFDAC, the police or a court, only when the law requires it.</li>
       </ul>

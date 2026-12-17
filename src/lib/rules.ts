@@ -7,6 +7,7 @@ export const SCHEDULE: Record<Schedule, { label: string; short: string; help: st
 };
 
 export const STATUS: Record<string, { label: string; tone: "wait" | "ok" | "stop" | "done" }> = {
+  AWAITING_PAYMENT: { label: "Waiting for payment", tone: "wait" },
   AWAITING_REVIEW: { label: "Waiting for pharmacist", tone: "wait" },
   APPROVED: { label: "Approved, packing", tone: "ok" },
   DISPATCHED: { label: "On its way", tone: "ok" },
@@ -16,9 +17,10 @@ export const STATUS: Record<string, { label: string; tone: "wait" | "ok" | "stop
 };
 
 export const PAYMENT: Record<string, string> = {
-  AUTHORIZED: "Held on card, not charged yet",
-  CAPTURED: "Charged",
-  VOIDED: "Hold released, not charged",
+  PENDING: "Not paid yet",
+  PAID: "Paid",
+  REFUNDED: "Refunded in full",
+  FAILED: "Not paid",
 };
 
 // Amounts in kobo.

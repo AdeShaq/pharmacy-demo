@@ -9,7 +9,7 @@ import { DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
 
 type User = { name: string; phone: string | null; allergies: string | null };
 
-export function CheckoutForm({ user, regions }: { user: User; regions: string[] }) {
+export function CheckoutForm({ user, regions, provider }: { user: User; regions: string[]; provider: "demo" | "paystack" }) {
   const { lines, ready, clear } = useCart();
   const router = useRouter();
   const [error, setError] = useState<string>();
@@ -34,7 +34,8 @@ export function CheckoutForm({ user, regions }: { user: User; regions: string[] 
       const res = await placeOrder(form);
       if (res.error) { setError(res.error); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       clear();
-      router.push(`/orders/${res.orderId}?placed=1`);
+      if (res.redirectUrl) window.location.href = res.redirectUrl; // Paystack's hosted checkout
+      else router.push(`/orders/${res.orderId}?placed=1`);
     });
   }
 
@@ -93,6 +94,12 @@ export function CheckoutForm({ user, regions }: { user: User; regions: string[] 
           {lines.some((l) => l.coldChain) && <p className="rounded-lg bg-sky-50 p-3 text-sm">Your basket has a chilled medicine. We can only deliver it in Lagos and FCT Abuja.</p>}
         </fieldset>
 
+        {provider === "paystack" ? (
+          <section className="grid gap-2">
+            <h2 className="font-display text-2xl font-bold">Payment</h2>
+            <p>You pay on Paystack&apos;s secure page by card, bank transfer or USSD. We never see your card details.</p>
+          </section>
+        ) : (
         <fieldset className="grid gap-4">
           <legend className="font-display text-2xl font-bold">Payment</legend>
           <p className="rounded-lg bg-green-wash p-3 text-sm">Demo payment. Use card <b>4242 4242 4242 4242</b>, any future expiry and any 3 digits.</p>
@@ -102,6 +109,7 @@ export function CheckoutForm({ user, regions }: { user: User; regions: string[] 
             <label className="field"><span>Security code</span><input className="input" name="cardCvc" inputMode="numeric" autoComplete="cc-csc" required /></label>
           </div>
         </fieldset>
+        )}
       </div>
 
       <aside className="panel h-fit p-6 md:sticky md:top-6">
@@ -114,9 +122,9 @@ export function CheckoutForm({ user, regions }: { user: User; regions: string[] 
           <dt className="font-bold">Total</dt><dd className="font-bold">{money(subtotal + delivery)}</dd>
         </dl>
         <p className="mt-4 text-sm text-ink-soft">
-          {needsReview ? "We hold this amount on your card now and charge it only after a pharmacist approves your order." : "We charge your card when you place the order."}
+          {needsReview ? "You pay now. A pharmacist then reviews your order. If they cannot approve it, we refund you in full." : "You pay now and we pack your order straight away."}
         </p>
-        <button className="btn btn-primary mt-5 w-full" disabled={pending}>{pending ? "Placing order…" : needsReview ? "Place order for review" : "Place order"}</button>
+        <button className="btn btn-primary mt-5 w-full" disabled={pending}>{pending ? (provider === "paystack" ? "Opening Paystack…" : "Placing order…") : provider === "paystack" ? `Pay ${money(subtotal + delivery)} with Paystack` : needsReview ? "Place order for review" : "Place order"}</button>
       </aside>
     </form>
   );

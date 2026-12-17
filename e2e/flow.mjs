@@ -119,7 +119,7 @@ try {
     await page.waitForURL(/\/orders\/.+placed=1/);
     orderUrl = page.url().split("?")[0];
     ok(await page.isVisible("text=Waiting for pharmacist"), "Rx order waits for the pharmacist");
-    ok(await page.isVisible("text=Held on card, not charged yet"), "payment is only held");
+    ok(await page.isVisible('dd:has-text("Paid, card ending 4242")'), "demo payment is taken at checkout");
     await shot(page, "06-order-placed");
   }
   const orderId = orderUrl.split("/").pop();
@@ -150,19 +150,19 @@ try {
     ok(await page.isVisible(`text=Review`), "order appears in the queue");
     await page.goto(`${BASE}/pharmacist/orders/${orderId}`);
     ok(await page.isVisible("text=may match Amoxicillin"), "penicillin allergy is flagged against amoxicillin");
-    ok(await page.isDisabled("text=Approve and charge card"), "approve is blocked until warnings are acknowledged");
+    ok(await page.isDisabled('button:text-is("Approve")'), "approve is blocked until warnings are acknowledged");
     await shot(page, "07-pharmacist-review");
-    await page.click("text=Reject and release hold");
+    await page.click("text=Reject and refund");
     await page.waitForSelector("text=Write a reason");
     ok(true, "reject requires a reason");
     await page.fill("textarea", "Amoxicillin is a penicillin and you report a penicillin allergy. Ask your prescriber for an alternative.");
-    await page.click("text=Reject and release hold");
+    await page.click("text=Reject and refund");
     await page.waitForSelector("text=Not approved");
     ok(true, "pharmacist rejects the order");
     await ctx.close();
   }
   await cust.page.goto(orderUrl);
-  ok(await cust.page.isVisible("text=You have not been charged"), "customer sees rejection and no charge");
+  ok(await cust.page.isVisible("text=We have refunded your payment in full"), "customer sees rejection and full refund");
   ok(await cust.page.isVisible("text=penicillin allergy"), "customer sees the pharmacist's reason");
   await shot(cust.page, "08-order-rejected");
 
@@ -181,7 +181,7 @@ try {
     const { ctx, page } = await session("pharmacist@demo.test");
     await page.goto(`${BASE}/pharmacist/orders/${order2}`);
     await page.fill("textarea", "Take before breakfast. See a doctor if heartburn lasts beyond 2 weeks.");
-    await page.click("text=Approve and charge card");
+    await page.click('button:text-is("Approve")');
     await page.waitForSelector("text=Mark as dispatched");
     ok(true, "pharmacist approves a safe order");
     await ctx.close();
@@ -197,7 +197,7 @@ try {
     await page.click('button:has-text("Place order")');
     await page.waitForURL(/placed=1/);
     ok(await page.isVisible("text=Approved, packing"), "OTC-only order is approved straight away");
-    ok(await page.isVisible("text=Charged"), "OTC-only order is charged straight away");
+    ok(await page.isVisible('dd:has-text("Paid, card ending")'), "OTC-only order is paid straight away");
   }
 
   // 6b. Nigeria delivery rules

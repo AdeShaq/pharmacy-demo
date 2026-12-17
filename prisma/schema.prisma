@@ -59,8 +59,8 @@ model Batch {
   quantity  Int
 }
 
-// status: AWAITING_REVIEW | APPROVED | REJECTED | CANCELLED | DISPATCHED | DELIVERED
-// paymentStatus: AUTHORIZED | CAPTURED | VOIDED
+// status: AWAITING_PAYMENT | AWAITING_REVIEW | APPROVED | REJECTED | CANCELLED | DISPATCHED | DELIVERED
+// paymentStatus: PENDING | PAID | REFUNDED | FAILED
 model Order {
   id             String        @id @default(cuid())
   number         String        @unique

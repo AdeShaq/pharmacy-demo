@@ -16,7 +16,7 @@ export function AddToCart({ product, inStock, compact }: { product: Omit<CartLin
         disabled={atLimit}
         onClick={() => { add(product); setAdded(true); setTimeout(() => setAdded(false), 1500); }}
       >
-        {atLimit ? `Limit ${product.maxPerOrder} per order` : added ? "Added to basket" : "Add to basket"}
+        {added ? "Added to basket" : atLimit ? `Limit ${product.maxPerOrder} per order` : "Add to basket"}
       </button>
       <span role="status" className="sr-only">{added ? `${product.name} added to basket` : ""}</span>
     </div>

@@ -4,11 +4,13 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSession, requireRole } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { allocate, orderNumber, releaseStock, type Allocation } from "@/lib/orders";
+import type { Prisma } from "@prisma/client";
+import { allocate, confirmPayment, expireUnpaidOrders, orderNumber, refundOrder, releaseStock, type Allocation } from "@/lib/orders";
+import { initializePayment, provider } from "@/lib/payments";
 import { deleteUpload, MAX_BYTES, saveUpload, sniff } from "@/lib/uploads";
 import { COLD_CHAIN_STATES, DELIVERY_CENTS, DELIVERY_STATES, FREE_DELIVERY_FROM_CENTS, NG_PHONE } from "@/lib/rules";
 
-export type PlaceResult = { error?: string; orderId?: string };
+export type PlaceResult = { error?: string; orderId?: string; redirectUrl?: string };
 
 const Base = z.object({
   items: z.string().transform((s, ctx) => {
@@ -24,21 +26,34 @@ const Base = z.object({
   shipCity: z.string().trim().min(2, "Enter the town or area."),
   shipRegion: z.enum(DELIVERY_STATES as [string, ...string[]], { message: "Choose a state we deliver to." }),
   shipPhone: z.string().transform((s) => s.replace(/[\s-]/g, "")).pipe(z.string().regex(NG_PHONE, "Enter a Nigerian mobile number, for example 0803 123 4567.")),
+});
+
+/** Only used by the demo provider. With Paystack, card details never touch this server. */
+const DemoCard = z.object({
   card: z.string().transform((s) => s.replace(/\s+/g, "")),
   cardExpiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Enter the card expiry as MM/YY."),
   cardCvc: z.string().regex(/^\d{3,4}$/, "Enter the 3 or 4 digit security code."),
 });
 
+const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+
 export async function placeOrder(form: FormData): Promise<PlaceResult> {
   const s = await getSession();
   if (!s) return { error: "Your session ended. Sign in again to place the order." };
+  await expireUnpaidOrders(); // frees stock held by abandoned payments
 
   const parsed = Base.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
 
-  // Demo payment provider: only the test card is accepted, and nothing but the last 4 digits is kept.
-  if (d.card !== "4242424242424242") return { error: "Card declined. In this demo use the test card 4242 4242 4242 4242." };
+  const pay = provider();
+  let last4 = "";
+  if (pay === "demo") {
+    const card = DemoCard.safeParse(Object.fromEntries(form));
+    if (!card.success) return { error: card.error.issues[0].message };
+    if (card.data.card !== "4242424242424242") return { error: "Card declined. In this demo use the test card 4242 4242 4242 4242." };
+    last4 = card.data.card.slice(-4);
+  }
 
   const products = await db.product.findMany({ where: { id: { in: d.items.map((i) => i.id) }, active: true } });
   const lines = d.items.map((i) => ({ ...i, p: products.find((p) => p.id === i.id) }));
@@ -87,9 +102,11 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
   const subtotal = lines.reduce((sum, l) => sum + l.p!.priceCents * l.qty, 0);
   const delivery = subtotal >= FREE_DELIVERY_FROM_CENTS ? 0 : DELIVERY_CENTS;
   const needsReview = needsRx || needsP;
+  const number = orderNumber();
 
+  let order;
   try {
-    const order = await db.$transaction(async (tx) => {
+    order = await db.$transaction(async (tx) => {
       const items = [];
       for (const l of lines) {
         const allocations = await allocate(tx, l.p!.id, l.p!.name, l.qty);
@@ -97,10 +114,12 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
       }
       const o = await tx.order.create({
         data: {
-          number: orderNumber(), userId: s.uid, needsReview, questionnaire,
-          status: needsReview ? "AWAITING_REVIEW" : "APPROVED",
-          paymentStatus: needsReview ? "AUTHORIZED" : "CAPTURED",
-          paymentRef: "demo_pi_" + Math.random().toString(36).slice(2, 12), cardLast4: d.card.slice(-4),
+          number, userId: s.uid, needsReview, questionnaire,
+          // Demo payments succeed at once. Paystack orders wait until Paystack confirms the payment.
+          status: pay === "demo" ? (needsReview ? "AWAITING_REVIEW" : "APPROVED") : "AWAITING_PAYMENT",
+          paymentStatus: pay === "demo" ? "PAID" : "PENDING",
+          paymentRef: pay === "demo" ? "demo_" + Math.random().toString(36).slice(2, 12) : `${number}-1`,
+          cardLast4: last4,
           subtotalCents: subtotal, deliveryCents: delivery, totalCents: subtotal + delivery,
           shipName: d.shipName, shipLine1: d.shipLine1, shipCity: d.shipCity, shipRegion: d.shipRegion, shipPhone: d.shipPhone,
           items: { create: items },
@@ -112,25 +131,75 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
         });
       return o;
     });
-    await audit(s.uid, "order.create", "Order", order.id, `${order.number}; review=${needsReview}`);
-    if (upload) await audit(s.uid, "prescription.upload", "Order", order.id);
-    return { orderId: order.id };
   } catch (e) {
     if (upload) await deleteUpload(upload.stored);
-    return { error: e instanceof Error ? e.message : "The order could not be placed. Try again." };
+    return { error: message(e, "The order could not be placed. Try again.") };
+  }
+  await audit(s.uid, "order.create", "Order", order.id, `${order.number}; review=${needsReview}; provider=${pay}`);
+  if (upload) await audit(s.uid, "prescription.upload", "Order", order.id);
+  if (pay === "demo") return { orderId: order.id };
+
+  try {
+    const user = await db.user.findUniqueOrThrow({ where: { id: s.uid }, select: { email: true } });
+    const redirectUrl = await initializePayment({ email: user.email, amountKobo: order.totalCents, reference: order.paymentRef, orderId: order.id });
+    return { orderId: order.id, redirectUrl };
+  } catch (e) {
+    await closeOrder(order.id, "AWAITING_PAYMENT", { status: "CANCELLED", paymentStatus: "FAILED" });
+    return { error: `${message(e, "Paystack is not available.")} Nothing was charged. Your basket is unchanged, so you can try again.` };
   }
 }
 
-export async function cancelOrder(orderId: string) {
+/** Starts a new Paystack attempt for an order that is still waiting for payment. */
+export async function retryPayment(orderId: string): Promise<PlaceResult> {
   const s = await requireRole();
-  await db.$transaction(async (tx) => {
-    const o = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
-    if (!o || o.userId !== s.uid || o.status !== "AWAITING_REVIEW") throw new Error("This order can no longer be cancelled.");
-    await releaseStock(tx, o.items);
-    await tx.order.update({ where: { id: o.id }, data: { status: "CANCELLED", paymentStatus: "VOIDED" } });
+  await expireUnpaidOrders();
+  const o = await db.order.findUnique({ where: { id: orderId }, include: { user: { select: { email: true } } } });
+  if (!o || o.userId !== s.uid) return { error: "Order not found." };
+  if (o.status !== "AWAITING_PAYMENT" || provider() !== "paystack") return { error: "This order no longer needs paying." };
+  try {
+    if ((await confirmPayment(o.paymentRef)).ok) return { orderId }; // the last attempt went through after all
+    const attempt = Number(o.paymentRef.split("-").pop()) + 1 || 2;
+    const reference = `${o.number}-${attempt}`;
+    await db.order.update({ where: { id: o.id }, data: { paymentRef: reference } });
+    return { orderId, redirectUrl: await initializePayment({ email: o.user.email, amountKobo: o.totalCents, reference, orderId: o.id }) };
+  } catch (e) {
+    return { error: message(e, "Paystack is not available. Try again in a minute.") };
+  }
+}
+
+/** Moves an order out of `from`, releasing its stock. Does nothing if another request got there first. */
+async function closeOrder(orderId: string, from: string, data: Prisma.OrderUpdateManyMutationInput) {
+  return db.$transaction(async (tx) => {
+    const r = await tx.order.updateMany({ where: { id: orderId, status: from }, data });
+    if (!r.count) return false;
+    const items = await tx.orderItem.findMany({ where: { orderId } });
+    await releaseStock(tx, items);
+    return true;
   });
-  await audit(s.uid, "order.cancel", "Order", orderId);
+}
+
+export async function cancelOrder(orderId: string): Promise<{ error?: string }> {
+  const s = await requireRole();
+  let o = await db.order.findUnique({ where: { id: orderId } });
+  if (!o || o.userId !== s.uid) return { error: "Order not found." };
+  if (o.status === "AWAITING_PAYMENT" && provider() === "paystack") {
+    // The customer may have paid in another tab: settle that first so the money is refunded, not lost.
+    await confirmPayment(o.paymentRef).catch(() => null);
+    o = (await db.order.findUnique({ where: { id: orderId } }))!;
+  }
+  if (o.status !== "AWAITING_REVIEW" && o.status !== "AWAITING_PAYMENT") return { error: "This order can no longer be cancelled." };
+  try {
+    await refundOrder(o);
+  } catch (e) {
+    return { error: `${message(e, "The refund failed.")} Your order has not been cancelled.` };
+  }
+  const paid = o.paymentStatus === "PAID";
+  if (await closeOrder(o.id, o.status, { status: "CANCELLED", paymentStatus: paid ? "REFUNDED" : "FAILED" })) {
+    await audit(s.uid, "order.cancel", "Order", orderId);
+    if (paid) await audit(s.uid, "payment.refund", "Order", orderId, o.paymentRef);
+  }
   revalidatePath(`/orders/${orderId}`);
+  return {};
 }
 
 /* Pharmacist and admin actions */
@@ -139,24 +208,28 @@ export async function reviewOrder(orderId: string, decision: "approve" | "reject
   const s = await requireRole("PHARMACIST", "ADMIN");
   note = note.trim().slice(0, 500);
   if (decision === "reject" && note.length < 5) return { error: "Write a reason the patient will see." };
-  const res = await db.$transaction(async (tx) => {
-    const o = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
-    if (!o || o.status !== "AWAITING_REVIEW") return { error: "This order was already reviewed." };
-    if (decision === "reject") await releaseStock(tx, o.items);
-    await tx.order.update({
-      where: { id: orderId },
-      data: {
-        status: decision === "approve" ? "APPROVED" : "REJECTED",
-        paymentStatus: decision === "approve" ? "CAPTURED" : "VOIDED",
-        reviewNote: note || null, reviewedById: s.uid, reviewedAt: new Date(),
-      },
-    });
-    return {};
-  });
-  if (!res.error) await audit(s.uid, `order.${decision}`, "Order", orderId);
+  const o = await db.order.findUnique({ where: { id: orderId } });
+  if (!o || o.status !== "AWAITING_REVIEW") return { error: "This order was already reviewed." };
+  const review = { reviewNote: note || null, reviewedById: s.uid, reviewedAt: new Date() };
+
+  if (decision === "approve") {
+    const r = await db.order.updateMany({ where: { id: orderId, status: "AWAITING_REVIEW" }, data: { status: "APPROVED", ...review } });
+    if (!r.count) return { error: "This order was already reviewed." };
+  } else {
+    // Refund first: if Paystack refuses, the order stays in the queue and nothing is lost.
+    try {
+      await refundOrder(o);
+    } catch (e) {
+      return { error: `${message(e, "The refund failed.")} The order is still waiting for review.` };
+    }
+    const closed = await closeOrder(orderId, "AWAITING_REVIEW", { status: "REJECTED", paymentStatus: o.paymentStatus === "PAID" ? "REFUNDED" : o.paymentStatus, ...review });
+    if (!closed) return { error: "This order was already reviewed." };
+    if (o.paymentStatus === "PAID") await audit(s.uid, "payment.refund", "Order", orderId, o.paymentRef);
+  }
+  await audit(s.uid, `order.${decision}`, "Order", orderId);
   revalidatePath("/pharmacist");
   revalidatePath(`/pharmacist/orders/${orderId}`);
-  return res;
+  return {};
 }
 
 export async function advanceOrder(orderId: string) {

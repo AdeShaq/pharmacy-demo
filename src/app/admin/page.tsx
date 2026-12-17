@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { expireUnpaidOrders } from "@/lib/orders";
 import { requireRole } from "@/lib/auth";
 import { dateTime, money } from "@/lib/format";
 import { STATUS } from "@/lib/rules";
@@ -9,11 +10,12 @@ import { AdvanceButton } from "../pharmacist/orders/[id]/ReviewForm";
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireRole("ADMIN");
+  await expireUnpaidOrders();
   const { status } = await searchParams;
   const [orders, counts, revenue] = await Promise.all([
     db.order.findMany({ where: status ? { status } : {}, orderBy: { createdAt: "desc" }, take: 100, include: { user: { select: { name: true } } } }),
     db.order.groupBy({ by: ["status"], _count: true }),
-    db.order.aggregate({ where: { paymentStatus: "CAPTURED" }, _sum: { totalCents: true } }),
+    db.order.aggregate({ where: { paymentStatus: { in: ["PAID"] } }, _sum: { totalCents: true } }),
   ]);
   const count = (k: string) => counts.find((c) => c.status === k)?._count ?? 0;
   const tiles: [string, string | number][] = [
