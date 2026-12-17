@@ -11,7 +11,6 @@ import { startMockPaystack } from "./mock-paystack.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-process.env.DATABASE_URL ??= "file:" + path.resolve(new URL("../prisma/dev.db", import.meta.url).pathname);
 const { PrismaClient } = require("@prisma/client");
 
 const BASE = "http://localhost:3001";

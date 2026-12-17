@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { readUpload } from "@/lib/uploads";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const s = await getSession();
@@ -12,11 +11,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const allowed = rx && (rx.userId === s.uid || s.role === "PHARMACIST" || s.role === "ADMIN");
   if (!rx || !allowed) return new NextResponse("Not found", { status: 404 });
   await audit(s.uid, "prescription.view", "Prescription", rx.id);
-  const file = await readUpload(rx.storedName);
-  return new NextResponse(new Uint8Array(file), {
+  const file = await db.prescriptionFile.findUnique({ where: { prescriptionId: rx.id } });
+  if (!file) return new NextResponse("Not found", { status: 404 });
+  return new NextResponse(new Uint8Array(file.data), {
     headers: {
       "Content-Type": rx.mimeType,
-      "Content-Disposition": `inline; filename="prescription.${rx.storedName.split(".").pop()}"`,
+      "Content-Disposition": `inline; filename="prescription.${rx.mimeType === "application/pdf" ? "pdf" : rx.mimeType === "image/png" ? "png" : "jpg"}"`,
       "Cache-Control": "private, no-store",
       "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
     },

@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection for the app
+  directUrl = env("DATABASE_URL_UNPOOLED") // direct connection for migrations (Neon on Vercel sets this)
 }
 
 // Roles: CUSTOMER | PHARMACIST | ADMIN
@@ -114,13 +115,22 @@ model Prescription {
   order          Order    @relation(fields: [orderId], references: [id])
   userId         String
   user           User     @relation(fields: [userId], references: [id])
-  storedName     String // file name on disk, never public
   originalName   String
   mimeType       String
   sizeBytes      Int
   prescriberName String
   issuedOn       String
   createdAt      DateTime @default(now())
+  file           PrescriptionFile?
+}
+
+// The uploaded image or PDF, kept apart so listing prescriptions never loads file contents.
+// Stored in the database: no public URL exists, and it is only served through the authorised route.
+model PrescriptionFile {
+  id             String       @id @default(cuid())
+  prescriptionId String       @unique
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  data           Bytes
 }
 
 model AuditLog {

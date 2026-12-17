@@ -15,7 +15,8 @@ function defaultBatches(slug: string, i: number): [string, number, number][] {
   ];
 }
 
-async function main() {
+/** Wipes every table and loads the demo catalogue and accounts. Only for development and tests. */
+export async function seed() {
   await db.auditLog.deleteMany();
   await db.prescription.deleteMany();
   await db.orderItem.deleteMany();
@@ -49,4 +50,9 @@ async function main() {
   console.log(`Seeded ${products.length} products in ${cats} categories and 3 demo users (password: demo1234)`);
 }
 
-main().finally(() => db.$disconnect());
+export { db };
+
+// Run directly (npx tsx prisma/seed.ts): reset the database to the demo data.
+if (process.argv[1]?.replace(/\\/g, "/").endsWith("prisma/seed.ts")) {
+  seed().finally(() => db.$disconnect());
+}

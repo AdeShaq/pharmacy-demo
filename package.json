@@ -7,8 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:setup": "prisma db push && tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
+    "postinstall": "prisma generate",
+    "db:reset": "tsx prisma/seed.ts",
+    "vercel-build": "prisma migrate deploy && tsx prisma/seed-if-empty.ts && next build"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -36,7 +38,5 @@
     "tsx": "4.23.16",
     "typescript": "^5"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  }
+  "prisma": {}
 }

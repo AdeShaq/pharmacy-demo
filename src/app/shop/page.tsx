@@ -40,7 +40,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
   if (q) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => ALIASES[w] ?? w);
     where.AND = words.map((w) => ({
-      OR: [{ name: { contains: w } }, { activeIngredient: { contains: w } }, { category: { contains: w } }, { brand: { contains: w } }, { description: { contains: w } }],
+      OR: (["name", "activeIngredient", "category", "brand", "description"] as const).map((f) => ({ [f]: { contains: w, mode: "insensitive" as const } })),
     }));
   }
   const orderBy: Prisma.ProductOrderByWithRelationInput[] =

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  experimental: { serverActions: { bodySizeLimit: "6mb" } }, // prescription uploads up to 5 MB
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } }, // prescription uploads up to 4 MB (Vercel caps requests at 4.5 MB)
   async headers() {
     return [{
       source: "/:path*",

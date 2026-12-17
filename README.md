@@ -6,12 +6,22 @@ Demo only: no real medicines, no real payments. Not for production use without t
 
 ## Run it
 
+You need Postgres. The quickest local one is Docker:
+
+```bash
+docker run -d --name pharmacy-db -e POSTGRES_USER=pharmacy -e POSTGRES_PASSWORD=pharmacy -e POSTGRES_DB=pharmacy -p 5432:5432 postgres:16
+```
+
+Then:
+
 ```bash
 npm install
 cp .env.example .env        # then set AUTH_SECRET to a long random string
-npm run db:setup            # creates the SQLite database and demo data
+npm run db:setup            # applies migrations and loads the demo data
 npm run dev                 # http://localhost:3000
 ```
+
+`npm run db:reset` wipes the database and reloads the demo data.
 
 Demo accounts, password `demo1234`:
 
@@ -45,7 +55,7 @@ Out of the box, payments run in demo mode: use card `4242 4242 4242 4242`, any f
 - Audit log of every view of patient data and every decision.
 
 **Privacy and security**
-- Prescription files are stored outside the public folder, served only to the owner and staff, never cached.
+- Prescription files are stored in the database, never at a public URL, and served only to the patient and pharmacy staff, never cached. Large phone photos are shrunk in the browser before upload.
 - Signed, httpOnly session cookie. Role checks in middleware and in every server action.
 - No health data in the browser's storage or in URLs. The basket stores product ids only.
 - Security headers. Passwords hashed with bcrypt.
@@ -76,7 +86,7 @@ How it works:
 With the app running on port 3000 and a fresh seed:
 
 ```bash
-npx tsx prisma/seed.ts && node e2e/flow.mjs
+npm run db:reset && node e2e/flow.mjs
 ```
 
 41 browser checks cover the full flow in demo mode: ordering, declined card, fake file, access control, allergy warning, reject, approve, dispatch, recall and audit.
@@ -94,6 +104,27 @@ node e2e/paystack.mjs
 ```
 
 30 checks: payment and verification, signed and forged webhooks, refund on rejection and on cancellation, failed refund, abandoned payment and retry, wrong amount, Paystack down, and unpaid orders expiring. Screenshots go to `docs/screenshots/`.
+
+## Deploy on Vercel
+
+The app is ready for Vercel with a Postgres database (Neon, available free inside Vercel).
+
+1. In Vercel, **Add New Project** and import `AdeShaq/pharmacy-demo` from GitHub.
+2. In the project, open **Storage**, create a **Neon Postgres** database and connect it. Vercel adds `DATABASE_URL` (pooled, used by the site) and `DATABASE_URL_UNPOOLED` (direct, used for migrations). Nothing to copy by hand.
+3. Add these environment variables:
+
+   | Name | Value |
+   |---|---|
+   | `AUTH_SECRET` | a long random string, for example from `openssl rand -hex 32` |
+   | `APP_URL` | the site address, for example `https://pharmacy-demo.vercel.app` |
+   | `PAYMENT_PROVIDER` | `demo`, or `paystack` once you add `PAYSTACK_SECRET_KEY` |
+   | `NEXT_PUBLIC_STORE_NAME` | `Drug Consult Pharmacy` |
+   | `NEXT_PUBLIC_CURRENCY` | `NGN` |
+   | `NEXT_PUBLIC_LOCALE` | `en-NG` |
+
+4. Deploy. The build runs `npm run vercel-build`: it applies database migrations, loads the demo catalogue **only if the database is empty**, then builds the site. Redeploys never wipe products, customers or orders.
+
+Limits on Vercel: requests are capped at 4.5 MB, so prescription uploads are limited to 4 MB, and photos are shrunk in the browser first.
 
 ## Business details
 
@@ -126,7 +157,8 @@ Prices are stored in kobo. Delivery fee, free-delivery threshold, delivery state
 - Nigeria Data Protection Act 2023: appoint a Data Protection Officer, and check whether you must register with the Nigeria Data Protection Commission (NDPC). Health data is sensitive personal data.
 - Switch Paystack to your live secret key, set `APP_URL` to your real domain and set the live webhook URL. Run the unpaid-order expiry on a schedule (it currently runs when orders are placed and when staff open the queue).
 - A courier with cold-chain delivery for insulin.
-- Postgres instead of SQLite. Private object storage for prescriptions, encrypted at rest.
+- Remove or change the three demo accounts (password `demo1234`) and the demo banner in `src/components/SiteHeader.tsx`, and allow search indexing in `src/app/layout.tsx`.
+- For high volumes of prescriptions, move files from the database to private object storage.
 - A clinical drug-interaction database instead of the demo rules in `src/lib/rules.ts`.
 - Rate limiting, password reset, email verification, 2FA for staff.
 - A Nigerian lawyer to review the privacy policy and terms (every section marked "Needs legal review").

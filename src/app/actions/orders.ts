@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import type { Prisma } from "@prisma/client";
 import { allocate, confirmPayment, expireUnpaidOrders, orderNumber, refundOrder, releaseStock, type Allocation } from "@/lib/orders";
 import { initializePayment, provider } from "@/lib/payments";
-import { deleteUpload, MAX_BYTES, saveUpload, sniff } from "@/lib/uploads";
+import { MAX_BYTES, sniff } from "@/lib/uploads";
 import { COLD_CHAIN_STATES, DELIVERY_CENTS, DELIVERY_STATES, FREE_DELIVERY_FROM_CENTS, NG_PHONE } from "@/lib/rules";
 
 export type PlaceResult = { error?: string; orderId?: string; redirectUrl?: string };
@@ -81,11 +81,11 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
     questionnaire = JSON.stringify(q);
   }
 
-  let upload: { stored: string; original: string; mime: string; size: number; prescriber: string; issuedOn: string } | null = null;
+  let upload: { data: Buffer; original: string; mime: string; size: number; prescriber: string; issuedOn: string } | null = null;
   if (needsRx) {
     const file = form.get("prescription");
     if (!(file instanceof File) || file.size === 0) return { error: "Upload a photo or PDF of your prescription." };
-    if (file.size > MAX_BYTES) return { error: "The prescription file is over 5 MB. Upload a smaller photo or PDF." };
+    if (file.size > MAX_BYTES) return { error: "The prescription file is over 4 MB. Upload a smaller photo or PDF." };
     const prescriber = String(form.get("prescriberName") || "").trim();
     const issuedOn = String(form.get("issuedOn") || "");
     if (prescriber.length < 3) return { error: "Enter the name of the prescriber on your prescription." };
@@ -96,7 +96,7 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
     const buf = Buffer.from(await file.arrayBuffer());
     const kind = sniff(buf);
     if (!kind) return { error: "The prescription must be a PDF, JPG or PNG file." };
-    upload = { stored: await saveUpload(buf, kind.ext), original: file.name.slice(0, 120), mime: kind.mime, size: file.size, prescriber, issuedOn };
+    upload = { data: buf, original: file.name.slice(0, 120), mime: kind.mime, size: file.size, prescriber, issuedOn };
   }
 
   const subtotal = lines.reduce((sum, l) => sum + l.p!.priceCents * l.qty, 0);
@@ -127,12 +127,11 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
       });
       if (upload)
         await tx.prescription.create({
-          data: { orderId: o.id, userId: s.uid, storedName: upload.stored, originalName: upload.original, mimeType: upload.mime, sizeBytes: upload.size, prescriberName: upload.prescriber, issuedOn: upload.issuedOn },
+          data: { orderId: o.id, userId: s.uid, originalName: upload.original, mimeType: upload.mime, sizeBytes: upload.size, prescriberName: upload.prescriber, issuedOn: upload.issuedOn, file: { create: { data: new Uint8Array(upload.data) } } },
         });
       return o;
     });
   } catch (e) {
-    if (upload) await deleteUpload(upload.stored);
     return { error: message(e, "The order could not be placed. Try again.") };
   }
   await audit(s.uid, "order.create", "Order", order.id, `${order.number}; review=${needsReview}; provider=${pay}`);

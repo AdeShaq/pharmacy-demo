@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart";
 import { placeOrder } from "../actions/orders";
+import { shrinkImage } from "@/lib/shrinkImage";
 import { money } from "@/lib/format";
 import { COLD_CHAIN_STATES, DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
 
@@ -31,6 +32,12 @@ export function CheckoutForm({ user, regions, provider }: { user: User; regions:
     setError(undefined);
     form.set("items", JSON.stringify(lines.map((l) => ({ id: l.id, qty: l.qty }))));
     start(async () => {
+      const rx = form.get("prescription");
+      if (rx instanceof File && rx.size > 0) {
+        const small = await shrinkImage(rx);
+        if (small.size > 4 * 1024 * 1024) { setError("The prescription file is over 4 MB. Take a clearer, closer photo or upload a smaller PDF."); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        form.set("prescription", small);
+      }
       const res = await placeOrder(form);
       if (res.error) { setError(res.error); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       clear();
@@ -50,7 +57,7 @@ export function CheckoutForm({ user, regions, provider }: { user: User; regions:
             <p className="text-ink-soft">Needed for: {lines.filter((l) => l.schedule === "PRESCRIPTION").map((l) => l.name).join(", ")}.</p>
             <label className="field"><span>Photo or PDF of the prescription</span>
               <input className="input" type="file" name="prescription" accept="application/pdf,image/jpeg,image/png" required />
-              <small>PDF, JPG or PNG, up to 5 MB. Make sure the prescriber&apos;s signature and date are readable.</small>
+              <small>PDF, JPG or PNG. Large photos are shrunk automatically. Make sure the prescriber&apos;s signature and date are readable.</small>
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="field"><span>Prescriber&apos;s name</span><input className="input" name="prescriberName" placeholder="Dr. ..." required /></label>
