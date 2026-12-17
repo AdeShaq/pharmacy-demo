@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { CartProvider } from "@/components/cart";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -7,7 +7,13 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { STORE_NAME } from "@/lib/format";
 
 // Public Sans: a plain, highly legible face made for public-service websites. Dosage text must be easy to read.
-const sans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans", weight: ["400", "600", "700", "800"] });
+// Bundled from npm (@fontsource-variable/public-sans, OFL) so builds never depend on downloading fonts.
+const sans = localFont({
+  src: "../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2",
+  variable: "--font-public-sans",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: `${STORE_NAME}, Surulere: order medicines online`, template: `%s | ${STORE_NAME}` },
