@@ -26,6 +26,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ScheduleTag schedule={p.schedule} />
           <h1 className="mt-3 text-4xl font-extrabold">{p.name}</h1>
           <p className="mt-2 text-ink-soft">{p.packSize}. Active ingredient: {p.activeIngredient}.</p>
+          {p.nafdacNo && <p className="mt-1 text-sm text-ink-soft">NAFDAC reg. no. {p.nafdacNo}</p>}
           <p className="mt-5 max-w-[60ch] text-lg">{p.description}</p>
           <p className="mt-6 font-display text-3xl font-bold">{money(p.priceCents)}</p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -38,7 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p className="mt-1">{sched.help} <Link href="/prescriptions" className="link">How this works</Link></p>
             </div>
           )}
-          {p.coldChain && <p className="mt-4 max-w-xl rounded-lg bg-sky-50 p-4">Shipped in a chilled box. Someone must be home to receive it.</p>}
+          {p.coldChain && <p className="mt-4 max-w-xl rounded-lg bg-sky-50 p-4">Shipped in a chilled box to Lagos and FCT Abuja only. Someone must be home to receive it.</p>}
           <dl className="mt-8 grid max-w-xl gap-5">
             <div><dt className="font-display text-xl font-bold">How to take it</dt><dd className="mt-1">{p.directions}</dd></div>
             <div><dt className="font-display text-xl font-bold">Before you take it</dt><dd className="mt-1">{p.warnings}</dd></div>

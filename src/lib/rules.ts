@@ -21,9 +21,14 @@ export const PAYMENT: Record<string, string> = {
   VOIDED: "Hold released, not charged",
 };
 
-export const DELIVERY_CENTS = 499;
-export const FREE_DELIVERY_FROM_CENTS = 4000;
-export const DELIVERY_REGIONS = ["Central", "North", "South", "East", "West"];
+// Amounts in kobo.
+export const DELIVERY_CENTS = 2_500_00;
+export const FREE_DELIVERY_FROM_CENTS = 30_000_00;
+export const DELIVERY_STATES = ["Lagos", "FCT Abuja", "Ogun", "Oyo", "Rivers"];
+/** Chilled medicines (insulin) only go where the courier has a cold chain. */
+export const COLD_CHAIN_STATES = ["Lagos", "FCT Abuja"];
+/** Nigerian mobile numbers: 0803 123 4567 or +234 803 123 4567. */
+export const NG_PHONE = /^(\+?234|0)[789][01]\d{8}$/;
 
 const INTERACTIONS: [string, string, string][] = [
   ["nsaid", "anticoagulant", "NSAID with anticoagulant: raised bleeding risk."],

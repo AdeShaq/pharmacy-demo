@@ -82,14 +82,15 @@ export function CheckoutForm({ user, regions }: { user: User; regions: string[] 
           <label className="field"><span>Full name</span><input className="input" name="shipName" defaultValue={user.name} autoComplete="name" required /></label>
           <label className="field"><span>Street address</span><input className="input" name="shipLine1" autoComplete="address-line1" required /></label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="field"><span>Town or city</span><input className="input" name="shipCity" autoComplete="address-level2" required /></label>
-            <label className="field"><span>Region</span>
+            <label className="field"><span>Town or area</span><input className="input" name="shipCity" autoComplete="address-level2" placeholder="For example: Yaba" required /></label>
+            <label className="field"><span>State</span>
               <select className="input" name="shipRegion" required defaultValue="">
-                <option value="" disabled>Choose a region</option>{regions.map((r) => <option key={r}>{r}</option>)}
+                <option value="" disabled>Choose a state</option>{regions.map((r) => <option key={r}>{r}</option>)}
               </select>
             </label>
           </div>
-          <label className="field"><span>Phone</span><input className="input" name="shipPhone" type="tel" defaultValue={user.phone ?? ""} autoComplete="tel" required /></label>
+          <label className="field"><span>Mobile number</span><input className="input" name="shipPhone" type="tel" defaultValue={user.phone ?? ""} autoComplete="tel" placeholder="0803 123 4567" required /><small>The courier calls this number on delivery.</small></label>
+          {lines.some((l) => l.coldChain) && <p className="rounded-lg bg-sky-50 p-3 text-sm">Your basket has a chilled medicine. We can only deliver it in Lagos and FCT Abuja.</p>}
         </fieldset>
 
         <fieldset className="grid gap-4">

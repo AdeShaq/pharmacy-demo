@@ -9,7 +9,7 @@ export async function stockByProduct() {
   return new Map(rows.map((r) => [r.productId, r._sum.quantity ?? 0]));
 }
 
-export const cartProduct = (p: { id: string; slug: string; name: string; priceCents: number; schedule: string; maxPerOrder: number; packColor: string; brand: string; strength: string; form: string }) => ({
+export const cartProduct = (p: { id: string; slug: string; name: string; priceCents: number; schedule: string; maxPerOrder: number; packColor: string; brand: string; strength: string; form: string; coldChain: boolean }) => ({
   id: p.id, slug: p.slug, name: p.name, priceCents: p.priceCents, schedule: p.schedule, maxPerOrder: p.maxPerOrder,
-  packColor: p.packColor, brand: p.brand, strength: p.strength, form: p.form,
+  packColor: p.packColor, brand: p.brand, strength: p.strength, form: p.form, coldChain: p.coldChain,
 });

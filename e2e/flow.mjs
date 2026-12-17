@@ -47,11 +47,11 @@ async function addToBasket(page, slug) {
   await page.waitForSelector('main button:has-text("Added to basket"), main button:has-text("Limit")');
 }
 
-async function fillDelivery(page, card = "4242 4242 4242 4242") {
+async function fillDelivery(page, card = "4242 4242 4242 4242", state = "Lagos", phone = "0803 123 4567") {
   await page.fill('input[name="shipLine1"]', "12 Market Road");
   await page.fill('input[name="shipCity"]', "Riverside");
-  await page.selectOption('select[name="shipRegion"]', "Central");
-  await page.fill('input[name="shipPhone"]', "0800 000 0001");
+  await page.selectOption('select[name="shipRegion"]', state);
+  await page.fill('input[name="shipPhone"]', phone);
   await page.fill('input[name="card"]', card);
   await page.fill('input[name="cardExpiry"]', "12/29");
   await page.fill('input[name="cardCvc"]', "123");
@@ -71,7 +71,10 @@ try {
     await shot(page, "01-home");
     ok(await page.isVisible("text=checked by a pharmacist"), "home page renders hero");
     await page.goto(`${BASE}/shop`);
-    ok((await page.locator("article").count()) === 16, "shop lists all 16 products");
+    ok((await page.locator("article").count()) === 18, "shop lists all 18 products");
+    ok(await page.isVisible("text=₦800"), "prices are shown in Naira");
+    await page.goto(`${BASE}/product/artemether-lumefantrine`);
+    ok(await page.isVisible("text=NAFDAC reg. no."), "product page shows the NAFDAC number");
     await page.goto(`${BASE}/shop?schedule=PRESCRIPTION`);
     await shot(page, "02-shop-prescription");
     await page.goto(`${BASE}/product/insulin-glargine-pen`);
@@ -195,6 +198,29 @@ try {
     await page.waitForURL(/placed=1/);
     ok(await page.isVisible("text=Approved, packing"), "OTC-only order is approved straight away");
     ok(await page.isVisible("text=Charged"), "OTC-only order is charged straight away");
+  }
+
+  // 6b. Nigeria delivery rules
+  {
+    const { page } = cust;
+    await addToBasket(page, "digital-thermometer");
+    await page.goto(`${BASE}/checkout`);
+    await fillDelivery(page, undefined, "Lagos", "12345");
+    await page.click('button:has-text("Place order")');
+    await page.waitForSelector("text=Enter a Nigerian mobile number");
+    ok(true, "a phone number that is not Nigerian is refused");
+    await page.goto(`${BASE}/cart`); await page.click("text=Remove");
+    await addToBasket(page, "insulin-glargine-pen");
+    await page.goto(`${BASE}/checkout`);
+    ok(await page.isVisible("text=only deliver it in Lagos and FCT Abuja"), "checkout warns that chilled items go to Lagos and Abuja only");
+    await fillHealth(page); await fillDelivery(page, undefined, "Oyo");
+    await page.setInputFiles('input[name="prescription"]', RX);
+    await page.fill('input[name="prescriberName"]', "Dr. A. Musa");
+    await page.fill('input[name="issuedOn"]', new Date().toISOString().slice(0, 10));
+    await page.click("text=Place order for review");
+    await page.waitForSelector("text=must stay chilled");
+    ok(true, "insulin to Oyo is refused");
+    await page.goto(`${BASE}/cart`); await page.click("text=Remove");
   }
 
   // 7. Admin: dispatch, stock, recall, audit

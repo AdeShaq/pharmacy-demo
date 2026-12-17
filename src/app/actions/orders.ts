@@ -6,7 +6,7 @@ import { getSession, requireRole } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { allocate, orderNumber, releaseStock, type Allocation } from "@/lib/orders";
 import { deleteUpload, MAX_BYTES, saveUpload, sniff } from "@/lib/uploads";
-import { DELIVERY_CENTS, DELIVERY_REGIONS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
+import { COLD_CHAIN_STATES, DELIVERY_CENTS, DELIVERY_STATES, FREE_DELIVERY_FROM_CENTS, NG_PHONE } from "@/lib/rules";
 
 export type PlaceResult = { error?: string; orderId?: string };
 
@@ -21,9 +21,9 @@ const Base = z.object({
   }),
   shipName: z.string().trim().min(2, "Enter the name for delivery."),
   shipLine1: z.string().trim().min(4, "Enter the street address."),
-  shipCity: z.string().trim().min(2, "Enter the town or city."),
-  shipRegion: z.enum(DELIVERY_REGIONS as [string, ...string[]], { message: "Choose a delivery region we serve." }),
-  shipPhone: z.string().trim().min(7, "Enter a phone number the courier can call."),
+  shipCity: z.string().trim().min(2, "Enter the town or area."),
+  shipRegion: z.enum(DELIVERY_STATES as [string, ...string[]], { message: "Choose a state we deliver to." }),
+  shipPhone: z.string().transform((s) => s.replace(/[\s-]/g, "")).pipe(z.string().regex(NG_PHONE, "Enter a Nigerian mobile number, for example 0803 123 4567.")),
   card: z.string().transform((s) => s.replace(/\s+/g, "")),
   cardExpiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Enter the card expiry as MM/YY."),
   cardCvc: z.string().regex(/^\d{3,4}$/, "Enter the 3 or 4 digit security code."),
@@ -45,6 +45,10 @@ export async function placeOrder(form: FormData): Promise<PlaceResult> {
   const missing = lines.find((l) => !l.p);
   if (missing) return { error: "An item in your basket is no longer sold. Remove it and try again." };
   for (const l of lines) if (l.qty > l.p!.maxPerOrder) return { error: `You can order at most ${l.p!.maxPerOrder} of ${l.p!.name}.` };
+
+  const chilled = lines.find((l) => l.p!.coldChain);
+  if (chilled && !COLD_CHAIN_STATES.includes(d.shipRegion))
+    return { error: `${chilled.p!.name} must stay chilled, so we can only deliver it in ${COLD_CHAIN_STATES.join(" and ")}. Remove it or change the delivery state.` };
 
   const needsRx = lines.some((l) => l.p!.schedule === "PRESCRIPTION");
   const needsP = lines.some((l) => l.p!.schedule === "PHARMACY");

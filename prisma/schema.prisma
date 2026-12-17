@@ -44,6 +44,7 @@ model Product {
   coldChain       Boolean     @default(false)
   interactionTags String      @default("") // comma separated, used for simple checks
   packColor       String      @default("#0B6E4F")
+  nafdacNo        String      @default("") // NAFDAC registration number shown on the product page
   active          Boolean     @default(true)
   batches         Batch[]
   orderItems      OrderItem[]

@@ -7,11 +7,11 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of sale" updated="17 December 2026">
       <h2>About these terms</h2>
-      <p>These terms apply when you buy from {STORE_NAME}. By placing an order you agree to them. <Review /></p>
+      <p>These terms apply when you buy from {STORE_NAME}, a pharmacy licensed by the Pharmacy Council of Nigeria. By placing an order you agree to them. <Review /></p>
 
       <h2>Who can order</h2>
       <ul>
-        <li>You must be 18 or over and live in one of our delivery regions.</li>
+        <li>You must be 18 or over, with a delivery address in Lagos, FCT Abuja, Ogun, Oyo or Rivers State.</li>
         <li>The information you give us about your health must be true and complete. The pharmacist relies on it.</li>
       </ul>
 
@@ -19,26 +19,27 @@ export default function Terms() {
       <ul>
         <li>Your order is not accepted until a pharmacist approves it.</li>
         <li>The pharmacist may refuse to supply, reduce the quantity, or contact you or your prescriber. Their decision is final.</li>
-        <li>We may ask for the original paper prescription to be posted to us before dispatch. <Review /></li>
+        <li>We may ask to see the original prescription before dispatch. <Review /></li>
+        <li>We do not sell controlled drugs such as tramadol, or codeine-containing cough syrups.</li>
       </ul>
 
-      <h2>Payment</h2>
-      <p>For orders that need a pharmacist check, we place a hold on your card when you order and charge it only once the order is approved. If it is not approved, we release the hold. Banks can take a few days to show this.</p>
+      <h2>Prices and payment</h2>
+      <p>Prices are in Naira and include any taxes that apply. <Review /> For orders that need a pharmacist check, we place a hold on your card when you order and charge it only once the order is approved. If it is not approved, we release the hold. Banks can take a few days to show this.</p>
 
       <h2>Delivery</h2>
-      <p>We aim to dispatch approved orders within 1 working day. Chilled medicines are sent in insulated packaging and must be received in person.</p>
+      <p>We aim to dispatch approved orders within 1 working day. The courier calls the mobile number you give us. Chilled medicines are delivered in Lagos and FCT Abuja only, in insulated packaging, and must be received in person.</p>
 
       <h2>Returns</h2>
-      <p>For safety, we cannot take back medicines once they have left the pharmacy, unless they are faulty or we sent the wrong item. Unopened non-medicine items can be returned within 14 days. Your legal rights are not affected. <Review /></p>
+      <p>For safety, we cannot take back medicines once they have left the pharmacy, unless they are faulty, damaged or not what you ordered. Unopened non-medicine items can be returned within 7 days. Your rights under the Federal Competition and Consumer Protection Act 2018 are not affected. <Review /></p>
 
       <h2>Medical advice</h2>
-      <p>Product information on this site is general. It does not replace advice from your doctor or pharmacist. In an emergency, call your local emergency number.</p>
+      <p>Product information on this site is general. It does not replace advice from your doctor or pharmacist. In an emergency, call 112 or go to the nearest hospital.</p>
 
       <h2>Our liability</h2>
-      <p>Nothing in these terms limits our liability for death or personal injury caused by our negligence, or anything else the law does not allow us to limit. <Review /></p>
+      <p>Nothing in these terms limits our liability for death or personal injury caused by our negligence, or anything else Nigerian law does not allow us to limit. <Review /></p>
 
-      <h2>Governing law</h2>
-      <p>These terms are governed by the law of the country where the pharmacy is registered. <Review /></p>
+      <h2>Complaints and governing law</h2>
+      <p>Contact us first at support@example.com and we will reply within 5 working days. You can also contact the Federal Competition and Consumer Protection Commission. These terms are governed by the laws of the Federal Republic of Nigeria. <Review /></p>
     </LegalPage>
   );
 }

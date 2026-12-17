@@ -52,15 +52,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-ink-soft sm:grid-cols-3">
               <div>
                 <p className="font-display text-base font-bold text-ink">{STORE_NAME}</p>
-                <p>Superintendent pharmacist: Dr. Rae Mensah</p>
-                <p>Pharmacy registration: DEMO-000000</p>
+                <p>Superintendent pharmacist: Pharm. Ngozi Eze</p>
+                <p>Pharmacy Council of Nigeria premises licence: DEMO-000000</p>
+                <p>Delivering to Lagos, FCT Abuja, Ogun, Oyo and Rivers</p>
               </div>
               <div className="grid content-start gap-1">
                 <Link href="/privacy" className="hover:underline">Privacy policy</Link>
                 <Link href="/terms" className="hover:underline">Terms of sale</Link>
                 <Link href="/prescriptions" className="hover:underline">How prescriptions work</Link>
               </div>
-              <p>In an emergency, call your local emergency number. This site cannot give urgent medical help.</p>
+              <p>In an emergency, call 112 or go to the nearest hospital. This site cannot give urgent medical help.</p>
             </div>
           </footer>
         </CartProvider>

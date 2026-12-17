@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-export type CartLine = { id: string; slug: string; name: string; priceCents: number; schedule: string; maxPerOrder: number; qty: number; packColor: string; brand: string; strength: string; form: string };
+export type CartLine = { id: string; slug: string; name: string; priceCents: number; schedule: string; maxPerOrder: number; qty: number; packColor: string; brand: string; strength: string; form: string; coldChain?: boolean };
 type Ctx = { lines: CartLine[]; ready: boolean; add: (l: Omit<CartLine, "qty">, qty?: number) => void; setQty: (id: string, qty: number) => void; remove: (id: string) => void; clear: () => void };
 
 const CartContext = createContext<Ctx | null>(null);
