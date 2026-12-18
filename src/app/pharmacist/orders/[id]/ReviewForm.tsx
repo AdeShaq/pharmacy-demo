@@ -1,13 +1,14 @@
 "use client";
 import { useState, useTransition } from "react";
 import { advanceOrder, reviewOrder } from "@/app/actions/orders";
+import { toast } from "sonner";
 
 export function ReviewForm({ orderId, hasFlags }: { orderId: string; hasFlags: boolean }) {
   const [note, setNote] = useState("");
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
-  const decide = (d: "approve" | "reject") => start(async () => { const r = await reviewOrder(orderId, d, note); if (r?.error) setError(r.error); });
+  const decide = (d: "approve" | "reject") => start(async () => { const r = await reviewOrder(orderId, d, note); if (r?.error) { setError(r.error); toast.error(d === "approve" ? "Not approved" : "Not rejected", { description: r.error }); } else toast.success(d === "approve" ? "Order approved" : "Order rejected and refunded", { description: d === "approve" ? "It moves to packing." : "The patient will see your note." }); });
 
   return (
     <div className="rounded-xl border-2 border-ink bg-white p-5">
@@ -33,7 +34,7 @@ export function ReviewForm({ orderId, hasFlags }: { orderId: string; hasFlags: b
 export function AdvanceButton({ orderId, status }: { orderId: string; status: string }) {
   const [pending, start] = useTransition();
   return (
-    <button className="btn btn-primary" disabled={pending} onClick={() => start(() => advanceOrder(orderId))}>
+    <button className="btn btn-primary" disabled={pending} onClick={() => start(async () => { await advanceOrder(orderId); toast.success(status === "APPROVED" ? "Marked as dispatched" : "Marked as delivered"); })}>
       {status === "APPROVED" ? "Mark as dispatched" : "Mark as delivered"}
     </button>
   );

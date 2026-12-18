@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart";
 import { placeOrder } from "../actions/orders";
 import { shrinkImage } from "@/lib/shrinkImage";
+import { toast } from "sonner";
 import { money } from "@/lib/format";
 import { COLD_CHAIN_STATES, DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
 
@@ -39,7 +40,8 @@ export function CheckoutForm({ user, regions, provider }: { user: User; regions:
         form.set("prescription", small);
       }
       const res = await placeOrder(form);
-      if (res.error) { setError(res.error); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (res.error) { setError(res.error); toast.error("Order not placed", { description: res.error }); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      toast.success(res.redirectUrl ? "Opening Paystack to pay" : "Order placed");
       clear();
       if (res.redirectUrl) window.location.href = res.redirectUrl; // Paystack's hosted checkout
       else router.push(`/orders/${res.orderId}?placed=1`);

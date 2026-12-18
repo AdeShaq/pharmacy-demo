@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { endSession, startSession } from "@/lib/auth";
 import type { Role } from "@/lib/session";
 
+const withFlash = (url: string, flash: string) => `${url}${url.includes("?") ? "&" : "?"}flash=${flash}`;
+
 export type FormState = { error?: string } | undefined;
 
 const safeNext = (n: FormDataEntryValue | null) => {
@@ -20,7 +22,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) return { error: "Email or password is wrong. Check both and try again." };
   await startSession({ uid: user.id, role: user.role as Role, name: user.name });
   const home = user.role === "ADMIN" ? "/admin" : user.role === "PHARMACIST" ? "/pharmacist" : "/shop";
-  redirect(safeNext(form.get("next")) || home);
+  redirect(withFlash(safeNext(form.get("next")) || home, "signed-in"));
 }
 
 const Register = z.object({
@@ -41,10 +43,10 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   if (await db.user.findUnique({ where: { email } })) return { error: "An account with this email already exists. Sign in instead." };
   const user = await db.user.create({ data: { name, email, dateOfBirth, allergies: allergies || null, passwordHash: await bcrypt.hash(password, 10) } });
   await startSession({ uid: user.id, role: "CUSTOMER", name: user.name });
-  redirect(safeNext(form.get("next")) || "/shop");
+  redirect(withFlash(safeNext(form.get("next")) || "/shop", "registered"));
 }
 
 export async function logout() {
   await endSession();
-  redirect("/");
+  redirect("/?flash=signed-out");
 }

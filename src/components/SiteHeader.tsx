@@ -63,8 +63,7 @@ export async function SiteHeader() {
             <Link href="/login" className="btn btn-sm px-2.5 hover:bg-paper"><Icon name="user" size={20} /><span className="max-sm:sr-only">Sign in</span></Link>
           )}
           <Link href="/cart" aria-label="Basket" className="btn btn-sm relative px-2.5 hover:bg-paper">
-            <Icon name="bag" size={22} /><span className="hidden font-bold md:inline">Basket</span>
-            <CartCount />
+            <span className="relative"><Icon name="bag" size={22} /><CartCount /></span><span className="hidden font-bold md:inline">Basket</span>
           </Link>
         </nav>
       </div>

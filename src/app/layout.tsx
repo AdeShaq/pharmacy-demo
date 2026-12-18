@@ -5,6 +5,11 @@ import { CartProvider } from "@/components/cart";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { STORE_NAME } from "@/lib/format";
+import { Suspense } from "react";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { ScrollProgress } from "@/components/ScrollProgress";
+import { Toaster } from "@/components/Toaster";
+import { FlashToast } from "@/components/FlashToast";
 
 // Public Sans: a plain, highly legible face made for public-service websites. Dosage text must be easy to read.
 // Bundled from npm (@fontsource-variable/public-sans, OFL) so builds never depend on downloading fonts.
@@ -32,6 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteHeader />
           <main id="main" className="flex-1">{children}</main>
           <SiteFooter />
+          <SmoothScroll />
+          <ScrollProgress />
+          <Toaster />
+          <Suspense fallback={null}><FlashToast /></Suspense>
         </CartProvider>
       </body>
     </html>

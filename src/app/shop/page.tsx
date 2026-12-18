@@ -8,6 +8,7 @@ import { SCHEDULE, type Schedule } from "@/lib/rules";
 import { ProductCard } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
 import { SortSelect } from "./SortSelect";
+import AnimatedContent from "@/components/bits/AnimatedContent";
 
 type SP = { category?: string; schedule?: string; q?: string; price?: string; offers?: string; sort?: string; page?: string };
 const PER_PAGE = 24;
@@ -135,9 +136,10 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
 
           <h2 className="sr-only">Products</h2>
           {products.length ? (
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
+            <AnimatedContent key={`${q}|${sp.category}|${sp.schedule}|${sp.price}|${sp.offers}|${sort}|${page}`} stagger={0.04} distance={28} duration={0.5} ease="power2.out" threshold={0.05}
+              className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
               {products.map((p) => <ProductCard key={p.id} p={p} stock={stock.get(p.id) ?? 0} />)}
-            </div>
+            </AnimatedContent>
           ) : (
             <div className="mt-8 rounded-[10px] bg-white p-8 ring-1 ring-mist">
               <p className="text-xl font-bold">Nothing matches {q ? `“${q}”` : "these filters"}.</p>

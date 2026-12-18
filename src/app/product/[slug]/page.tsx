@@ -12,6 +12,7 @@ import { AddToCart } from "@/components/AddToCart";
 import { ProductCard } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
 import { MobileBuyBar } from "@/components/MobileBuyBar";
+import AnimatedContent from "@/components/bits/AnimatedContent";
 
 const load = (slug: string) =>
   db.product.findUnique({ where: { slug }, include: { batches: { where: { expiresAt: { gt: sellableCutoff() } } } } });
@@ -114,9 +115,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {related.length > 0 && (
         <section className="mt-20">
           <h2 className="section-title">More in {p.category}</h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4">
+          <AnimatedContent stagger={0.07} distance={30} duration={0.55} threshold={0.1} className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4">
             {related.map((r) => <ProductCard key={r.id} p={r} stock={stockMap.get(r.id) ?? 0} />)}
-          </div>
+          </AnimatedContent>
         </section>
       )}
 
