@@ -4,6 +4,7 @@ import { date } from "@/lib/format";
 import { SELLABLE_AFTER_DAYS } from "@/lib/catalog";
 import { addBatch } from "@/app/actions/orders";
 import { StaffNav } from "@/components/staff/StaffNav";
+import { RequiredNote } from "@/components/RequiredNote";
 import { BatchQty, RecallLookup } from "./client";
 
 export default async function Inventory() {
@@ -39,6 +40,7 @@ export default async function Inventory() {
         <div className="grid content-start gap-6">
           <form action={addBatch} className="panel grid gap-3 p-5">
             <h2 className="text-xl font-bold">Receive stock</h2>
+            <RequiredNote />
             <label className="field"><span>Product</span><select className="input" name="productId" required>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <label className="field"><span>Lot number</span><input className="input" name="lotNumber" required /></label>
             <label className="field"><span>Expiry date</span><input className="input" type="date" name="expiresAt" required /></label>

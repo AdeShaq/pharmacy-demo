@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart";
 import { placeOrder } from "../actions/orders";
 import { shrinkImage } from "@/lib/shrinkImage";
+import { RequiredNote } from "@/components/RequiredNote";
 import { toast } from "sonner";
 import { money } from "@/lib/format";
 import { COLD_CHAIN_STATES, DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/rules";
@@ -51,6 +52,7 @@ export function CheckoutForm({ user, regions, provider }: { user: User; regions:
   return (
     <form onSubmit={submit} className="mt-8 grid gap-10 md:grid-cols-[1fr_320px]">
       <div className="grid gap-10">
+        <RequiredNote />
         {error && <p role="alert" className="rounded-lg bg-red-wash p-4 font-bold text-red">{error}</p>}
 
         {needsRx && (

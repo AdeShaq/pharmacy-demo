@@ -8,6 +8,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { CATEGORIES, categoryHref } from "@/lib/categories";
 import { BUSINESS, fullAddress } from "@/lib/business";
 import { NAV_LINKS } from "./nav";
+import { logout } from "@/app/actions/auth";
 import { Icon } from "./Icon";
 
 export function MobileMenu({ signedIn, staff, admin }: { signedIn: boolean; staff: boolean; admin: boolean }) {
@@ -33,10 +34,20 @@ export function MobileMenu({ signedIn, staff, admin }: { signedIn: boolean; staf
           <nav aria-label="Menu">
             <ul>
               {NAV_LINKS.map(([href, label]) => <li key={href}><Link href={href} className={row}>{label}<Icon name="chevronRight" size={18} /></Link></li>)}
-              {signedIn ? <li><Link href="/orders" className={row}>My orders<Icon name="chevronRight" size={18} /></Link></li>
-                : <li><Link href="/login" className={row}>Sign in or create an account<Icon name="chevronRight" size={18} /></Link></li>}
+              {signedIn ? (
+                <>
+                  <li><Link href="/account" className={row}>My account<Icon name="chevronRight" size={18} /></Link></li>
+                  <li><Link href="/orders" className={row}>My orders<Icon name="chevronRight" size={18} /></Link></li>
+                </>
+              ) : (
+                <>
+                  <li><Link href="/login" className={row}>Sign in<Icon name="chevronRight" size={18} /></Link></li>
+                  <li><Link href="/register" className={row}>Create an account<Icon name="chevronRight" size={18} /></Link></li>
+                </>
+              )}
               {staff && <li><Link href="/pharmacist" className={row}>Review queue<Icon name="chevronRight" size={18} /></Link></li>}
               {admin && <li><Link href="/admin" className={row}>Admin<Icon name="chevronRight" size={18} /></Link></li>}
+              {signedIn && <li><form action={logout}><button className={`${row} w-full text-red`}>Sign out<Icon name="x" size={18} /></button></form></li>}
             </ul>
             <p className="px-5 pb-1 pt-6 text-sm font-bold text-ink-soft">Categories</p>
             <ul>

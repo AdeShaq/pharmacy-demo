@@ -23,17 +23,20 @@ export default function CartPage() {
   const needsP = lines.some((l) => l.schedule === "PHARMACY");
 
   return (
-    <div className="container-x grid max-w-6xl gap-10 py-12 md:grid-cols-[1fr_340px]">
-      <section>
+    <div className="container-x grid max-w-6xl gap-8 py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
+      <section className="min-w-0">
         <h1 className="text-3xl font-extrabold">Basket</h1>
         <ul className="mt-6 divide-y divide-mist border-y border-mist">
           {lines.map((l) => (
             <li key={l.id} className="flex gap-4 py-5">
-              <Link href={`/product/${l.slug}`} tabIndex={-1} aria-hidden className="grid h-28 w-24 shrink-0 place-items-center rounded-xl bg-tile p-2"><Packshot className="h-full w-auto" style={l.packStyle ?? "box"} color={l.packColor} brand={l.brand} strength={l.strength} slug={l.slug} /></Link>
-              <div className="flex flex-1 flex-col gap-2">
-                <Link href={`/product/${l.slug}`} className="font-bold hover:underline">{l.name}</Link>
+              <Link href={`/product/${l.slug}`} tabIndex={-1} aria-hidden className="grid h-24 w-20 shrink-0 place-items-center rounded-xl bg-tile p-2 sm:h-28 sm:w-24"><Packshot className="h-full w-auto" style={l.packStyle ?? "box"} color={l.packColor} brand={l.brand} strength={l.strength} slug={l.slug} /></Link>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="flex items-start justify-between gap-3">
+                  <Link href={`/product/${l.slug}`} className="min-w-0 font-bold hover:underline">{l.name}</Link>
+                  <p className="shrink-0 font-bold">{money(l.priceCents * l.qty)}</p>
+                </div>
                 <ScheduleTag schedule={l.schedule} />
-                <div className="mt-auto flex flex-wrap items-center gap-4">
+                <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2">
                   <label className="flex items-center gap-2 text-sm">Quantity
                     <select className="input w-20 py-1" value={l.qty} onChange={(e) => setQty(l.id, Number(e.target.value))}>
                       {Array.from({ length: l.maxPerOrder }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}
@@ -42,12 +45,11 @@ export default function CartPage() {
                   <button onClick={() => remove(l.id)} className="text-sm underline">Remove</button>
                 </div>
               </div>
-              <p className="font-bold">{money(l.priceCents * l.qty)}</p>
             </li>
           ))}
         </ul>
       </section>
-      <aside className="panel h-fit p-6 md:sticky md:top-4">
+      <aside className="panel h-fit p-5 sm:p-6 lg:sticky lg:top-28">
         <dl className="grid grid-cols-[1fr_auto] gap-y-2">
           <dt>Subtotal</dt><dd>{money(subtotal)}</dd>
           <dt>Delivery</dt><dd>{delivery ? money(delivery) : "Free"}</dd>

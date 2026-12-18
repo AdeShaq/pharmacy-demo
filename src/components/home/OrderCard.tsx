@@ -8,9 +8,8 @@ export function OrderCard({ items }: { items: Product[] }) {
   const subtotal = items.reduce((s, p) => s + p.priceCents, 0);
   const delivery = 250000;
   return (
-    <div className="relative mx-auto w-full max-w-[440px]">
-      <div aria-hidden className="absolute -right-10 -top-10 size-[420px] rounded-full bg-[radial-gradient(circle_at_30%_30%,#7fe0b4,#0a6b47_70%)] opacity-90 max-sm:hidden" />
-      <div className="float-y relative rounded-[18px] border border-black/5 bg-white p-5 shadow-[0_30px_60px_-25px_rgba(15,20,18,.45)]">
+    <div className="relative mx-auto w-full max-w-[440px] text-ink">
+            <div className="float-y relative rounded-[18px] border border-black/5 bg-white p-5 shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)]">
         <div className="flex items-center justify-between border-b border-mist pb-3">
           <span className="flex items-center gap-2 text-sm font-bold">
             <svg width="22" height="22" viewBox="0 0 34 34" aria-hidden><rect width="34" height="34" rx="7" fill="#0a6b47" /><path d="M13.5 7h7v6.5H27v7h-6.5V27h-7v-6.5H7v-7h6.5z" fill="#fff" /></svg>

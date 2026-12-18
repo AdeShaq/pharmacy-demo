@@ -6,6 +6,7 @@ const RULES: [string, string[]][] = [
   ["/pharmacist", ["PHARMACIST", "ADMIN"]],
   ["/checkout", []],
   ["/orders", []],
+  ["/account", []],
   ["/api/prescriptions", []],
 ];
 
@@ -23,4 +24,4 @@ export async function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/admin/:path*", "/pharmacist/:path*", "/checkout/:path*", "/orders/:path*", "/api/prescriptions/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/pharmacist/:path*", "/checkout/:path*", "/orders/:path*", "/account/:path*", "/api/prescriptions/:path*"] };

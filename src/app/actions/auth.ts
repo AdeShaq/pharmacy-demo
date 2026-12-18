@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { endSession, startSession } from "@/lib/auth";
+import { endSession, getSession, startSession } from "@/lib/auth";
 import type { Role } from "@/lib/session";
 
 const withFlash = (url: string, flash: string) => `${url}${url.includes("?") ? "&" : "?"}flash=${flash}`;
@@ -49,4 +49,36 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
 export async function logout() {
   await endSession();
   redirect("/?flash=signed-out");
+}
+
+const Profile = z.object({
+  name: z.string().trim().min(2, "Enter your full name."),
+  phone: z.string().trim().max(20).optional(),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter your date of birth."),
+  allergies: z.string().trim().max(200).optional(),
+});
+
+export type SavedState = { error?: string; ok?: boolean; at?: number } | undefined;
+
+export async function updateProfile(_: SavedState, form: FormData): Promise<SavedState> {
+  const s = await getSession();
+  if (!s) return { error: "Your session ended. Sign in again." };
+  const parsed = Profile.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { name, phone, dateOfBirth, allergies } = parsed.data;
+  await db.user.update({ where: { id: s.uid }, data: { name, phone: phone || null, dateOfBirth, allergies: allergies || null } });
+  await startSession({ ...s, name });
+  return { ok: true, at: Date.now() };
+}
+
+export async function changePassword(_: SavedState, form: FormData): Promise<SavedState> {
+  const s = await getSession();
+  if (!s) return { error: "Your session ended. Sign in again." };
+  const current = String(form.get("current") || "");
+  const next = String(form.get("password") || "");
+  if (next.length < 8) return { error: "Use at least 8 characters for your new password." };
+  const user = await db.user.findUnique({ where: { id: s.uid } });
+  if (!user || !(await bcrypt.compare(current, user.passwordHash))) return { error: "Your current password is wrong." };
+  await db.user.update({ where: { id: s.uid }, data: { passwordHash: await bcrypt.hash(next, 10) } });
+  return { ok: true, at: Date.now() };
 }

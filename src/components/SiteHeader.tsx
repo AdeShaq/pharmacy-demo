@@ -2,13 +2,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { BUSINESS } from "@/lib/business";
-import { logout } from "@/app/actions/auth";
 import { CartCount } from "./cart";
 import { Icon } from "./Icon";
 import { CategoryMenu } from "./CategoryMenu";
 import { MobileMenu } from "./MobileMenu";
 import { SearchBox } from "./SearchBox";
 import { NAV_LINKS } from "./nav";
+import { AccountMenu } from "./AccountMenu";
 
 export function Logo() {
   return (
@@ -55,16 +55,7 @@ export async function SiteHeader() {
         <Logo />
         <div className="order-last w-full lg:order-none lg:flex-1"><SearchBox /></div>
         <nav aria-label="Account" className="ml-auto flex items-center gap-1">
-          {staff && <Link href="/pharmacist" className="btn btn-sm btn-quiet hidden xl:inline-flex">Review queue</Link>}
-          {s?.role === "ADMIN" && <Link href="/admin" className="btn btn-sm btn-quiet hidden xl:inline-flex">Admin</Link>}
-          {s ? (
-            <>
-              <Link href="/orders" className="btn btn-sm px-2.5 hover:bg-paper"><Icon name="user" size={20} /><span className="max-sm:sr-only">My orders</span></Link>
-              <form action={logout} className="hidden sm:block"><button className="btn btn-sm px-2.5 hover:bg-paper">Sign out</button></form>
-            </>
-          ) : (
-            <Link href="/login" className="btn btn-sm px-2.5 hover:bg-paper"><Icon name="user" size={20} /><span className="max-sm:sr-only">Sign in</span></Link>
-          )}
+          <AccountMenu name={s?.name ?? null} staff={staff} admin={s?.role === "ADMIN"} />
           <Link href="/cart" aria-label="Basket" className="btn btn-sm relative px-2.5 hover:bg-paper">
             <span className="relative"><Icon name="bag" size={22} /><CartCount /></span><span className="hidden font-bold md:inline">Basket</span>
           </Link>
