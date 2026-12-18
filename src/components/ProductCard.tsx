@@ -10,7 +10,7 @@ import { Icon } from "./Icon";
 export function ProductCard({ p, stock }: { p: Product; stock: number }) {
   const saving = p.wasPriceCents && p.wasPriceCents > p.priceCents ? p.wasPriceCents - p.priceCents : 0;
   return (
-    <article className="flex h-full flex-col rounded-[10px] border border-mist bg-white p-3 transition-colors hover:border-line sm:p-4" aria-labelledby={`p-${p.id}`}>
+    <article className="relative flex h-full flex-col rounded-[10px] border border-mist bg-white p-3 transition-colors hover:border-line sm:p-4" aria-labelledby={`p-${p.id}`}>
       <Link href={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden px-4 pb-1 pt-7" tabIndex={-1} aria-hidden>
         <Packshot className="mx-auto h-full w-auto" style={p.packStyle} color={p.packColor} brand={p.brand} strength={p.strength} slug={p.slug} />
         <span className="absolute left-0 top-0 flex flex-wrap gap-1">

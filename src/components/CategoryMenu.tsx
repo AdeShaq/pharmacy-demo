@@ -24,7 +24,7 @@ export function CategoryMenu() {
   return (
     <div ref={root}>
       <button type="button" aria-expanded={open} aria-controls="category-panel" onClick={() => setOpen((o) => !o)}
-        className="flex h-12 items-center gap-2 bg-green px-4 font-bold text-white hover:bg-green-deep">
+        className="-ml-3 flex h-12 items-center gap-2 rounded-full px-3 font-bold hover:text-green">
         <Icon name="menu" size={18} />All categories<Icon name="chevronDown" size={16} className={open ? "rotate-180" : ""} />
       </button>
       {open && (

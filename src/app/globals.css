@@ -40,12 +40,14 @@ a, button, select, summary, label[for] { cursor: pointer; }
   .container-x { margin-inline: auto; width: 100%; max-width: 80rem; padding-inline: 1rem; }
   @media (min-width: 640px) { .container-x { padding-inline: 1.5rem; } }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; border-radius: 8px; padding: .6rem 1.1rem; font-weight: 700; line-height: 1.15; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; border-radius: 999px; padding: .65rem 1.4rem; font-weight: 700; line-height: 1.15; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-primary { background: var(--color-green); color: white; }
+  .btn-primary { background: #0f1412; color: white; }
   .btn-primary:hover:not(:disabled) { background: var(--color-green-deep); }
-  .btn-ghost { border: 1px solid var(--color-line); color: var(--color-ink); background: white; }
-  .btn-ghost:hover:not(:disabled) { border-color: var(--color-ink); }
+  .btn-green { background: var(--color-green); color: white; }
+  .btn-green:hover:not(:disabled) { background: var(--color-green-deep); }
+  .btn-ghost { border: 1.5px solid #0f1412; color: #0f1412; background: transparent; }
+  .btn-ghost:hover:not(:disabled) { background: #0f1412; color: white; }
   .btn-quiet { color: var(--color-green-deep); background: var(--color-green-wash); }
   .btn-quiet:hover:not(:disabled) { background: var(--color-mint); }
   .btn-danger { background: var(--color-red); color: white; }
@@ -63,8 +65,9 @@ a, button, select, summary, label[for] { cursor: pointer; }
   .link { color: var(--color-green); text-decoration: underline; text-underline-offset: 3px; }
   .link:hover { color: var(--color-green-deep); }
 
-  .section-title { font-size: 1.5rem; font-weight: 800; }
-  @media (min-width: 768px) { .section-title { font-size: 1.75rem; } }
+  .section-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+  @media (min-width: 768px) { .section-title { font-size: 2.5rem; } }
+  .eyebrow { font-size: .8125rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .price { font-weight: 800; font-variant-numeric: tabular-nums; }
   .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 60; background: var(--color-ink); color: white; padding: .6rem 1rem; border-radius: 8px; font-weight: 700; }
   .skip-link:focus { top: 1rem; }
@@ -94,3 +97,10 @@ a, button, select, summary, label[for] { cursor: pointer; }
 .legal li + li { margin-top: .35rem; }
 .legal table { margin-top: 1rem; width: 100%; border-collapse: collapse; font-size: .95rem; }
 .legal th, .legal td { border-bottom: 1px solid var(--color-mist); padding: .5rem .5rem .5rem 0; text-align: left; vertical-align: top; }
+
+/* Gentle float for the hero order card; off when reduced motion is requested. */
+@media (prefers-reduced-motion: no-preference) {
+  .float-y { animation: float-y 6s ease-in-out infinite; }
+  .float-y-slow { animation: float-y 7.5s ease-in-out -2s infinite; }
+  @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+}

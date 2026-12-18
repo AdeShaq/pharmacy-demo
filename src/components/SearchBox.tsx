@@ -11,7 +11,7 @@ export function SearchBox({ defaultValue = "", id = "q-header" }: { defaultValue
           placeholder="Search medicines, symptoms or brands"
           className="h-12 w-full rounded-l-lg border border-r-0 border-line bg-white pl-11 pr-3 outline-none focus:border-green focus:ring-2 focus:ring-inset focus:ring-green-wash" />
       </div>
-      <button className="h-12 rounded-r-lg bg-green px-5 font-bold text-white hover:bg-green-deep">Search</button>
+      <button className="h-12 rounded-r-lg bg-[#0f1412] px-5 font-bold text-white hover:bg-green-deep">Search</button>
     </form>
   );
 }

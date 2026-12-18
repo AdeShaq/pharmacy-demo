@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col">
         <CartProvider>
           <SiteHeader />
-          <main id="main" className="flex-1">{children}</main>
+          <main id="main" className="flex-1 pb-20 has-[>.home-root]:pb-0">{children}</main>
           <SiteFooter />
           <SmoothScroll />
           <ScrollProgress />

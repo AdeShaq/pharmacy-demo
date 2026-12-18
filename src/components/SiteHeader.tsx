@@ -29,8 +29,9 @@ export async function SiteHeader() {
   const s = await getSession();
   const staff = s?.role === "PHARMACIST" || s?.role === "ADMIN";
   return (
-    <header className="relative z-30 bg-white">
+    <>
       <a href="#main" className="skip-link">Skip to content</a>
+      <aside aria-label="Store notices">
       <p className="bg-amber-wash px-4 py-1 text-center text-[0.8125rem] text-[#5c4700]">
         Demo website: products and prices are examples. Nothing is sold or delivered, and no card is charged.
       </p>
@@ -47,7 +48,9 @@ export async function SiteHeader() {
         </div>
       </div>
 
-      <div className="container-x flex flex-wrap items-center gap-x-3 gap-y-3 py-3 lg:flex-nowrap lg:gap-x-8 lg:py-4">
+      </aside>
+      <header className="sticky top-0 z-40 border-b border-mist bg-white/90 backdrop-blur-md">
+      <div className="container-x flex flex-wrap items-center gap-x-3 gap-y-3 py-3 lg:flex-nowrap lg:gap-x-8 lg:py-3.5">
         <Suspense fallback={<span className="size-11 lg:hidden" />}><MobileMenu signedIn={!!s} staff={staff} admin={s?.role === "ADMIN"} /></Suspense>
         <Logo />
         <div className="order-last w-full lg:order-none lg:flex-1"><SearchBox /></div>
@@ -68,9 +71,9 @@ export async function SiteHeader() {
         </nav>
       </div>
 
-      <div className="relative hidden border-y border-mist lg:block">
+      <div className="relative hidden border-t border-mist lg:block">
         <div className="container-x flex items-center gap-1">
-          <Suspense fallback={<span className="h-12 w-44 bg-green" />}><CategoryMenu /></Suspense>
+          <Suspense fallback={<span className="h-12 w-44" />}><CategoryMenu /></Suspense>
           <nav aria-label="Main">
             <ul className="flex items-center">
               {NAV_LINKS.map(([href, label]) => (
@@ -81,6 +84,7 @@ export async function SiteHeader() {
           <Link href="/shop?schedule=PRESCRIPTION" className="ml-auto flex h-12 items-center gap-2 font-semibold text-green hover:underline"><Icon name="upload" size={18} />Upload a prescription</Link>
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 }

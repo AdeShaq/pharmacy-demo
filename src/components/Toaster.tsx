@@ -14,7 +14,7 @@ export function Toaster() {
           toast: "!rounded-[10px] !border !border-mist !font-sans !text-[0.9375rem] !shadow-[0_16px_40px_-16px_rgba(24,33,29,.35)]",
           title: "!font-bold !text-ink",
           description: "!text-ink-soft",
-          actionButton: "!bg-green !text-white !font-bold !rounded-md",
+          actionButton: "!bg-[#0f1412] !text-white !font-bold !rounded-full",
           cancelButton: "!bg-paper !text-ink !rounded-md",
           success: "[&_[data-icon]]:!text-green",
           error: "[&_[data-icon]]:!text-red",

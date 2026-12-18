@@ -70,7 +70,7 @@ try {
     await page.goto(BASE);
     await page.waitForTimeout(1200); // let the stamp animation finish
     await shot(page, "01-home");
-    ok(await page.isVisible("text=Your neighbourhood pharmacy in Surulere"), "home page shows the Drug Consult banner");
+    ok((await page.locator("h1").innerText()).replace(/\s+/g, " ").includes("Medicines you can trust"), "home page shows the Drug Consult banner");
     ok(await page.isVisible("text=Opposite St Anthony Catholic Church"), "home page shows the store address and landmark");
     await page.goto(`${BASE}/shop`);
     ok(await page.isVisible('p:has-text("72 products")'), "shop finds all 72 products");

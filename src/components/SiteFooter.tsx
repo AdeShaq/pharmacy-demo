@@ -7,7 +7,7 @@ export function SiteFooter() {
   const head = "mb-3 font-bold text-white";
   const a = "text-white/75 hover:text-white hover:underline";
   return (
-    <footer className="on-dark mt-20 bg-ink text-[0.9375rem] text-white">
+    <footer className="on-dark bg-[#0f1412] text-[0.9375rem] text-white">
       <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 lg:col-span-1">
           <p className="text-lg font-extrabold">{BUSINESS.name}</p>
