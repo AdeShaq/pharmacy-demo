@@ -10,7 +10,8 @@
     "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "db:reset": "tsx prisma/seed.ts",
-    "vercel-build": "prisma migrate deploy && tsx prisma/seed-if-empty.ts && next build"
+    "vercel-build": "prisma migrate deploy && next build",
+    "db:demo-if-empty": "tsx prisma/seed-if-empty.ts"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "5.3.1",
